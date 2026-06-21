@@ -128,6 +128,7 @@
       <button class="menu-btn" data-game="rotankymmenen"><span class="menu-icon">🎯</span><span>Kymppi</span></button>
       <button class="menu-btn" data-game="rotanloikka"><span class="menu-icon">🦅</span><span>Loikka</span></button>
       <button class="menu-btn" data-game="varastorotta"><span class="menu-icon">🏠</span><span>Varastorotta</span></button>
+      <button class="menu-btn" data-game="yorotta"><span class="menu-icon">🐀</span><span>Yörotta</span></button>
     </div>
   </nav>
 
@@ -138,7 +139,8 @@
       'games/juustonvartija/index.html',
       'games/rotankymmenen/index.html',
       'games/rotanloikka/index.html',
-      'games/varastorotta/index.html'
+      'games/varastorotta/index.html',
+      'games/yorotta/index.html'
     ];
     
     const frame = document.getElementById('gameFrame');
@@ -157,7 +159,8 @@
         'juustonvartija': 'JUUSTONVARTIJA',
         'rotankymmenen': 'ROTAN KYMPPI',
         'rotanloikka': 'ROTAN LOIKKA',
-        'varastorotta': 'VARASTOROTTA'
+        'varastorotta': 'VARASTOROTTA',
+        'yorotta': 'YÖROTTA'
       };
       document.getElementById('game-title').textContent = titles[gameName] || '';
 

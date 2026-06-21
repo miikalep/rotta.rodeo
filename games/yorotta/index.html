@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="Yörotta — kallista ja kerää, mutta hiljaisuus kutsuu kissaa. Rottateemainen kallistuspeli.">
+<title>YÖROTTA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden; background: #0a0a0a;
+    font-family: 'VT323', monospace; color: #e0e0e0;
+    user-select: none; -webkit-user-select: none;
+    touch-action: none; overscroll-behavior: none;
+    -webkit-touch-callout: none; position: fixed;
+  }
+  #game { position: fixed; inset: 0; display: block; touch-action: none; }
+
+  .overlay {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 18px;
+    background: radial-gradient(ellipse at center, rgba(20,16,8,0.86) 0%, rgba(0,0,0,0.97) 100%);
+    text-align: center; z-index: 10; backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+  .overlay.hidden { display: none; }
+
+  h1 {
+    font-size: clamp(38px, 11vw, 72px); font-weight: 400; letter-spacing: 0.18em;
+    margin-bottom: 2px; padding-left: 0.18em;
+    color: #ffcc00; text-shadow: 0 0 14px #ffcc0066, 0 0 2px #ffcc00;
+    line-height: 1;
+  }
+  .tagline {
+    font-size: clamp(13px, 3.4vw, 17px); letter-spacing: 0.12em;
+    color: #8a7a3a; margin-bottom: 22px; text-transform: uppercase;
+  }
+
+  .panel {
+    max-width: 440px; width: 100%;
+    background: linear-gradient(180deg, rgba(28,24,12,0.6) 0%, rgba(12,10,6,0.6) 100%);
+    border: 1px solid rgba(255,204,0,0.22);
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 20px;
+    box-shadow: 0 16px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,204,0,0.05);
+  }
+  .panel h2 {
+    font-size: 16px; letter-spacing: 0.1em; color: #ffcc00;
+    margin-bottom: 12px; font-weight: 400; text-transform: uppercase;
+  }
+  .panel p {
+    font-size: 18px; line-height: 1.4; color: #c8b878; margin-bottom: 8px;
+  }
+  .panel p:last-child { margin-bottom: 0; }
+  .key {
+    display: inline-block; padding: 0 7px; margin: 0 1px;
+    background: rgba(255,204,0,0.14); border: 1px solid rgba(255,204,0,0.4);
+    border-radius: 4px; color: #ffe88a; font-size: 16px;
+    letter-spacing: 0.04em;
+  }
+  .panel .note { margin-top: 10px; font-size: 15px; color: #6b6030; }
+
+  button {
+    background: linear-gradient(180deg, rgba(255,204,0,0.2) 0%, rgba(180,140,0,0.14) 100%);
+    border: 1px solid rgba(255,204,0,0.6); color: #ffe88a;
+    padding: 10px 34px; font-size: 20px; letter-spacing: 0.16em; text-transform: uppercase;
+    border-radius: 30px; cursor: pointer; transition: all 0.16s; font-weight: 400;
+    font-family: 'VT323', monospace;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 4px 18px rgba(255,204,0,0.14);
+  }
+  button:hover, button:active {
+    background: linear-gradient(180deg, rgba(255,204,0,0.34) 0%, rgba(180,140,0,0.24) 100%);
+    transform: translateY(-1px); box-shadow: 0 9px 24px rgba(255,204,0,0.26);
+  }
+
+  .stats { display: flex; gap: 26px; margin: 18px 0 22px; }
+  .stat { text-align: center; min-width: 64px; }
+  .stat .v { font-size: 34px; color: #ffcc00; line-height: 1; }
+  .stat .l { font-size: 13px; letter-spacing: 0.1em; color: #6b6030; text-transform: uppercase; margin-top: 4px; }
+
+  /* HUD */
+  #hud {
+    position: fixed; top: 8px; left: 8px; right: 8px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; z-index: 5;
+  }
+  #hud.hidden { display: none; }
+  #hud .col { display: flex; flex-direction: column; gap: 5px; }
+  #hud .right { align-items: flex-end; }
+  .hud-item {
+    background: rgba(0,0,0,0.55); border: 1px solid rgba(255,204,0,0.18);
+    padding: 3px 10px; border-radius: 18px; backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px); letter-spacing: 0.08em;
+    font-size: 16px; color: #c8b878;
+  }
+  .hud-item .v { color: #ffcc00; margin-left: 6px; }
+
+  #charge-bar {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: min(62vw, 280px); height: 4px; background: rgba(255,255,255,0.07);
+    border-radius: 2px; overflow: hidden; z-index: 5; pointer-events: none;
+  }
+  #charge-bar.hidden { display: none; }
+  #charge-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #8a4a00 0%, #ffcc00 55%, #fff3b0 100%);
+    transition: width 0.18s ease-out, opacity 0.3s;
+    box-shadow: 0 0 12px rgba(255,204,0,0.6);
+  }
+
+  #toast {
+    position: fixed; top: 42%; left: 50%; transform: translate(-50%, -50%);
+    font-size: clamp(26px, 7vw, 38px); letter-spacing: 0.12em;
+    color: #ffcc00; text-shadow: 0 0 22px rgba(255,204,0,0.75);
+    opacity: 0; transition: opacity 0.5s; pointer-events: none; z-index: 6;
+    text-transform: uppercase; padding-left: 0.12em;
+  }
+  #toast.show { opacity: 1; }
+
+  #breathe {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    font-size: 16px; letter-spacing: 0.22em; color: rgba(255,232,138,0.7);
+    text-transform: uppercase; z-index: 6; pointer-events: none;
+    opacity: 0; transition: opacity 0.4s; padding-left: 0.22em;
+  }
+  #breathe.show { opacity: 1; animation: breathe 3s ease-in-out infinite; }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.35; transform: translateX(-50%) scale(1); }
+    50% { opacity: 0.9; transform: translateX(-50%) scale(1.1); }
+  }
+
+  .credit {
+    position: fixed; bottom: 4px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; letter-spacing: 0.16em; color: rgba(255,204,0,0.22);
+    text-transform: uppercase; z-index: 4; pointer-events: none; white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    .panel { padding: 14px 16px; }
+    .panel p { font-size: 16px; }
+    .stats { gap: 16px; }
+    .stat .v { font-size: 28px; }
+  }
+  @media (max-height: 600px) {
+    .tagline { margin-bottom: 12px; }
+    .panel { padding: 12px 14px; margin-bottom: 12px; }
+    .panel p { font-size: 15px; margin-bottom: 6px; }
+    .stats { margin: 12px 0 14px; }
+    h1 { font-size: clamp(32px, 10vw, 56px); }
+  }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="col">
+    <div class="hud-item">SYVYYS<span class="v" id="hud-level">1</span></div>
+    <div class="hud-item">MURUJA<span class="v" id="hud-score">0</span></div>
+  </div>
+  <div class="col right">
+    <div class="hud-item">PARAS<span class="v" id="hud-best">0</span></div>
+  </div>
+</div>
+
+<div id="charge-bar" class="hidden"><div id="charge-fill"></div></div>
+<div id="breathe">syö</div>
+<div id="toast"></div>
+
+<div id="screen-start" class="overlay">
+  <h1>YÖROTTA</h1>
+  <div class="tagline">hiljaisuus kutsuu kissaa</div>
+  <div class="panel">
+    <h2>Matkaaja yössä</h2>
+    <p><span class="key">KALLISTA</span> puhelinta liikuaksesi.</p>
+    <p>Pysy <span class="key">PAIKOILLASI</span> syödäksesi ja täyttääksesi kylläisyytesi &mdash; mutta kissa aistii liikkumattomuuden ja hiipii luoksesi.</p>
+    <p><span class="key">TAPSAUTA</span> päästäksesi piipittäisemään (säikäytät kissan, maksaa kylläisyyttä).</p>
+    <p>Kerää <span class="key">MURUSIA</span>. Etsi <span class="key">PESÄ</span> ja laskeudu syvemmälle käytävään.</p>
+    <div class="note">Ei kallistusta? Raahaa ohjaamaan. Työpöytä: WASD/nuolet, välilyönti piipitä.</div>
+  </div>
+  <button id="btn-start">Aloita</button>
+</div>
+
+<div id="screen-end" class="overlay hidden">
+  <h1 id="end-title">KISSA SAI SINUT</h1>
+  <div class="tagline" id="end-subtitle">hiljaisuus vei mukanaan</div>
+  <div class="stats">
+    <div class="stat"><div class="v" id="end-depth">1</div><div class="l">syvyys</div></div>
+    <div class="stat"><div class="v" id="end-embers">0</div><div class="l">muruja</div></div>
+    <div class="stat"><div class="v" id="end-best">0</div><div class="l">paras</div></div>
+  </div>
+  <button id="btn-retry">Uudelleen</button>
+</div>
+
+<div class="credit">rotta.rodeo</div>
+
+<script>
+// YÖROTTA — rotta pimeässä, kissa väijyy hiljaisuutta.
+// Kallistuspeli. Gyro + raahaus + näppäimistö.
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 200));
+  resize();
+
+  // ---------- State ----------
+  const STATE = { START: 0, PLAY: 1, END: 2 };
+  let state = STATE.START;
+  let level = 1, score = 0;
+  let best = parseInt(localStorage.getItem('yorotta-best') || '0', 10);
+  document.getElementById('hud-best').textContent = best;
+
+  const rat = {
+    x: 0, y: 0, vx: 0, vy: 0,
+    charge: 100, radius: 7,
+    stillTime: 0, moving: false, trail: [], facing: 0, walkPhase: 0
+  };
+  const camera = { x: 0, y: 0 };
+  let crumbs = [], cats = [], nests = [], particles = [], squeaks = [];
+  const world = { w: 2000, h: 2000 };
+
+  const input = {
+    tiltX: 0, tiltY: 0, useGyro: false,
+    dragX: 0, dragY: 0, dragging: false,
+    keys: {}, pulseRequested: false,
+    _downTime: undefined, _downX: 0, _downY: 0
+  };
+
+  // ---------- Audio ----------
+  let audioCtx = null, droneOsc = null, droneGain = null;
+  function initAudio() {
+    if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume(); return; }
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      droneOsc = audioCtx.createOscillator();
+      droneOsc.type = 'sine';
+      droneOsc.frequency.value = 60;
+      droneGain = audioCtx.createGain();
+      droneGain.gain.value = 0;
+      droneOsc.connect(droneGain);
+      droneGain.connect(audioCtx.destination);
+      droneOsc.start();
+    } catch (e) { audioCtx = null; }
+  }
+  function updateAudio() {
+    if (!droneGain || !audioCtx) return;
+    const targetFreq = 48 + (rat.charge / 100) * 80;
+    const targetGain = rat.stillTime > 0.4 ? 0.045 : (state === STATE.PLAY ? 0.015 : 0);
+    droneOsc.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.12);
+    droneGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.25);
+  }
+  function fadeAudio() {
+    if (droneGain && audioCtx) droneGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.3);
+  }
+  function squeak() {
+    if (!audioCtx) return;
+    try {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'square';
+      const f0 = 1500 + Math.random() * 400;
+      o.frequency.setValueAtTime(f0, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(f0 * 2.2, audioCtx.currentTime + 0.05);
+      o.frequency.exponentialRampToValueAtTime(f0 * 0.6, audioCtx.currentTime + 0.16);
+      g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.18);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.2);
+    } catch (e) {}
+  }
+
+  // ---------- Gyroscope ----------
+  function handleOrientation(e) {
+    if (e.gamma === null && e.beta === null) return;
+    input.useGyro = true;
+    input.tiltX = Math.max(-1, Math.min(1, (e.gamma || 0) / 40));
+    input.tiltY = Math.max(-1, Math.min(1, ((e.beta || 0) - 35) / 40));
+  }
+  function attachGyro() { window.addEventListener('deviceorientation', handleOrientation); }
+  function requestGyroIfNeeded() {
+    if (typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission()
+        .then(s => { if (s === 'granted') attachGyro(); })
+        .catch(() => {});
+    } else { attachGyro(); }
+  }
+
+  // ---------- Pointer ----------
+  function pointerDown(e) {
+    if (state !== STATE.PLAY) return;
+    e.preventDefault();
+    const t = e.touches ? e.touches[0] : e;
+    input._downTime = performance.now();
+    input._downX = t.clientX; input._downY = t.clientY;
+    input.dragging = false;
+  }
+  function pointerMove(e) {
+    if (state !== STATE.PLAY || input._downTime === undefined) return;
+    const t = e.touches ? e.touches[0] : e;
+    const dx = t.clientX - input._downX;
+    const dy = t.clientY - input._downY;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) input.dragging = true;
+    if (input.dragging && !input.useGyro) {
+      input.dragX = Math.max(-1, Math.min(1, dx / 80));
+      input.dragY = Math.max(-1, Math.min(1, dy / 80));
+      e.preventDefault();
+    }
+  }
+  function pointerUp() {
+    if (state !== STATE.PLAY || input._downTime === undefined) return;
+    const dt = performance.now() - input._downTime;
+    if (!input.dragging && dt < 450) input.pulseRequested = true;
+    input.dragging = false; input.dragX = 0; input.dragY = 0;
+    input._downTime = undefined;
+  }
+  canvas.addEventListener('touchstart', pointerDown, { passive: false });
+  canvas.addEventListener('touchmove', pointerMove, { passive: false });
+  canvas.addEventListener('touchend', pointerUp);
+  canvas.addEventListener('mousedown', pointerDown);
+  window.addEventListener('mousemove', pointerMove);
+  window.addEventListener('mouseup', pointerUp);
+
+  // ---------- Keyboard ----------
+  window.addEventListener('keydown', e => {
+    input.keys[e.key.toLowerCase()] = true;
+    if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); input.pulseRequested = true; }
+  });
+  window.addEventListener('keyup', e => { input.keys[e.key.toLowerCase()] = false; });
+
+  // ---------- Level generation ----------
+  function genLevel(n) {
+    world.w = Math.min(4200, 1500 + n * 240);
+    world.h = Math.min(4200, 1500 + n * 240);
+
+    rat.x = world.w / 2; rat.y = world.h / 2;
+    rat.vx = 0; rat.vy = 0;
+    rat.charge = Math.min(100, rat.charge + 28);
+    rat.stillTime = 0; rat.trail = [];
+
+    camera.x = rat.x - W / 2; camera.y = rat.y - H / 2;
+
+    crumbs = []; cats = []; nests = []; squeaks = []; particles = [];
+
+    const crumbCount = 5 + Math.floor(n * 1.4);
+    for (let i = 0; i < crumbCount; i++) {
+      crumbs.push({
+        x: 120 + Math.random() * (world.w - 240),
+        y: 120 + Math.random() * (world.h - 240),
+        r: 4 + Math.random() * 2, phase: Math.random() * Math.PI * 2,
+        collected: false
+      });
+    }
+
+    const catCount = 2 + Math.floor(n * 1.1);
+    for (let i = 0; i < catCount; i++) {
+      let sx, sy, tries = 0;
+      do {
+        sx = Math.random() * world.w; sy = Math.random() * world.h; tries++;
+      } while (Math.hypot(sx - rat.x, sy - rat.y) < 380 && tries < 20);
+      cats.push({
+        x: sx, y: sy, vx: 0, vy: 0,
+        r: 16 + Math.random() * 8,
+        speed: 0.42 + n * 0.07,
+        phase: Math.random() * Math.PI * 2,
+        pursuing: 0
+      });
+    }
+
+    let bx, by, tries = 0;
+    do {
+      bx = 220 + Math.random() * (world.w - 440);
+      by = 220 + Math.random() * (world.h - 440); tries++;
+    } while (Math.hypot(bx - rat.x, by - rat.y) < Math.min(600, world.w * 0.4) && tries < 20);
+    nests.push({ x: bx, y: by, r: 22, phase: 0 });
+
+    showToast('SYVYYS ' + n, 1100);
+  }
+
+  // ---------- Toast ----------
+  let toastTimer = null;
+  function showToast(text, ms = 1500) {
+    const el = document.getElementById('toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  // ---------- Squeak-scatter (pulse) ----------
+  function emitSqueak() {
+    if (rat.charge < 20) { showToast('LIIAN NALKA', 700); return; }
+    rat.charge -= 20;
+    squeaks.push({ x: rat.x, y: rat.y, r: 12, maxR: 300, life: 1 });
+    squeak();
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2;
+      particles.push({
+        x: rat.x, y: rat.y, vx: Math.cos(a) * 4.2, vy: Math.sin(a) * 4.2,
+        life: 1, color: '255,232,138', size: 2
+      });
+    }
+  }
+
+  // ---------- Loop ----------
+  let lastT = performance.now();
+  function loop(t) {
+    const dt = Math.min(50, t - lastT) / 16.67;
+    lastT = t;
+    if (state === STATE.PLAY) { update(dt); render(); }
+    else renderAmbient();
+    requestAnimationFrame(loop);
+  }
+
+  function update(dt) {
+    let ax = 0, ay = 0;
+    if (input.useGyro) {
+      ax = input.tiltX * 0.36; ay = input.tiltY * 0.36;
+    } else if (input.dragging) {
+      ax = input.dragX * 0.36; ay = input.dragY * 0.36;
+    } else {
+      if (input.keys['arrowleft'] || input.keys['a']) ax = -0.36;
+      if (input.keys['arrowright'] || input.keys['d']) ax = 0.36;
+      if (input.keys['arrowup'] || input.keys['w']) ay = -0.36;
+      if (input.keys['arrowdown'] || input.keys['s']) ay = 0.36;
+    }
+    if (input.pulseRequested) { emitSqueak(); input.pulseRequested = false; }
+
+    rat.vx += ax * dt; rat.vy += ay * dt;
+    rat.vx *= Math.pow(0.92, dt); rat.vy *= Math.pow(0.92, dt);
+    rat.x += rat.vx * dt; rat.y += rat.vy * dt;
+    rat.x = Math.max(20, Math.min(world.w - 20, rat.x));
+    rat.y = Math.max(20, Math.min(world.h - 20, rat.y));
+
+    const speed = Math.hypot(rat.vx, rat.vy);
+    rat.moving = speed > 0.45;
+    if (rat.moving) {
+      rat.facing = Math.atan2(rat.vy, rat.vx);
+      rat.walkPhase += speed * 0.08 * dt;
+    }
+
+    // Satiety dynamics — syö liikkumatta, mutta kissa aistii hiljaisuuden
+    if (rat.moving) {
+      rat.charge -= 0.085 * dt;
+      rat.stillTime = 0;
+    } else {
+      rat.stillTime += dt / 60;
+      if (rat.stillTime > 0.4) {
+        rat.charge += 0.26 * dt;
+        if (Math.random() < 0.16) {
+          const a = Math.random() * Math.PI * 2;
+          particles.push({
+            x: rat.x + Math.cos(a) * 12, y: rat.y + Math.sin(a) * 12,
+            vx: Math.cos(a) * 0.5, vy: Math.sin(a) * 0.5,
+            life: 1, color: '255,220,140', size: 1.6
+          });
+        }
+      }
+    }
+    rat.charge = Math.max(0, Math.min(100, rat.charge));
+
+    const breatheEl = document.getElementById('breathe');
+    if (rat.stillTime > 0.5 && rat.charge < 95) breatheEl.classList.add('show');
+    else breatheEl.classList.remove('show');
+
+    rat.trail.push({ x: rat.x, y: rat.y, life: 1 });
+    if (rat.trail.length > 32) rat.trail.shift();
+    rat.trail.forEach(p => p.life -= 0.045 * dt);
+    rat.trail = rat.trail.filter(p => p.life > 0);
+
+    const tx = rat.x - W / 2, ty = rat.y - H / 2;
+    camera.x += (tx - camera.x) * 0.1 * dt;
+    camera.y += (ty - camera.y) * 0.1 * dt;
+    camera.x = Math.max(0, Math.min(Math.max(0, world.w - W), camera.x));
+    camera.y = Math.max(0, Math.min(Math.max(0, world.h - H), camera.y));
+
+    // Crumbs (cheese)
+    crumbs.forEach(c => {
+      if (c.collected) return;
+      c.phase += 0.05 * dt;
+      const d = Math.hypot(c.x - rat.x, c.y - rat.y);
+      if (d < rat.radius + c.r + 4) {
+        c.collected = true;
+        rat.charge = Math.min(100, rat.charge + 15);
+        score++;
+        document.getElementById('hud-score').textContent = score;
+        for (let i = 0; i < 14; i++) {
+          const a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 3;
+          particles.push({
+            x: c.x, y: c.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+            life: 1, color: '255,204,0', size: 2
+          });
+        }
+      }
+    });
+    crumbs = crumbs.filter(c => !c.collected);
+
+    // Cats
+    cats.forEach(s => {
+      s.phase += 0.03 * dt;
+      const dx = rat.x - s.x, dy = rat.y - s.y;
+      const d = Math.hypot(dx, dy) || 1;
+      let pursue = 0;
+      if (rat.stillTime > 0.75) pursue = 1;       // hiljaisuus kutsuu kissaa
+      if (rat.charge < 30) pursue = Math.max(pursue, 0.65);
+      s.pursuing = pursue;
+      let fx = 0, fy = 0;
+      squeaks.forEach(p => {
+        const pdx = s.x - p.x, pdy = s.y - p.y;
+        const pd = Math.hypot(pdx, pdy) || 1;
+        if (pd < p.r) {
+          const force = (1 - pd / p.r) * 8;
+          fx += (pdx / pd) * force; fy += (pdy / pd) * force;
+        }
+      });
+      const tvx = (dx / d) * s.speed * pursue + fx;
+      const tvy = (dy / d) * s.speed * pursue + fy;
+      s.vx += (tvx - s.vx) * 0.1 * dt;
+      s.vy += (tvy - s.vy) * 0.1 * dt;
+      s.x += s.vx * dt + Math.cos(s.phase) * 0.3 * dt;
+      s.y += s.vy * dt + Math.sin(s.phase * 1.3) * 0.3 * dt;
+      s.x = Math.max(10, Math.min(world.w - 10, s.x));
+      s.y = Math.max(10, Math.min(world.h - 10, s.y));
+
+      if (d < rat.radius + s.r * 0.6) {
+        rat.charge -= 1.6 * dt;
+        rat.vx -= (dx / d) * 2.2; rat.vy -= (dy / d) * 2.2;
+        if (Math.random() < 0.3) {
+          particles.push({
+            x: rat.x, y: rat.y, vx: -dx / d * 2, vy: -dy / d * 2,
+            life: 1, color: '120,90,40', size: 2
+          });
+        }
+      }
+    });
+
+    // Nests (the burrow — descend deeper)
+    nests.forEach(b => {
+      b.phase += 0.04 * dt;
+      const d = Math.hypot(b.x - rat.x, b.y - rat.y);
+      if (d < rat.radius + b.r) {
+        level++;
+        document.getElementById('hud-level').textContent = level;
+        for (let i = 0; i < 44; i++) {
+          const a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 5;
+          particles.push({
+            x: b.x, y: b.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+            life: 1.5, color: '255,220,140', size: 2.2
+          });
+        }
+        showToast('SYVEMMÄLLE!', 1200);
+        genLevel(level);
+      }
+    });
+
+    squeaks.forEach(p => { p.r += 8 * dt; p.life -= 0.025 * dt; });
+    squeaks = squeaks.filter(p => p.life > 0 && p.r < p.maxR);
+
+    particles.forEach(p => {
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= Math.pow(0.96, dt); p.vy *= Math.pow(0.96, dt);
+      p.life -= 0.025 * dt;
+    });
+    particles = particles.filter(p => p.life > 0);
+
+    updateAudio();
+
+    const fill = document.getElementById('charge-fill');
+    fill.style.width = rat.charge + '%';
+    fill.style.opacity = rat.charge < 20 ? 0.45 : 1;
+
+    if (rat.charge <= 0) endGame(false);
+  }
+
+  // ---------- Render helpers ----------
+  function drawRat(x, y, satiety, t) {
+    const ang = rat.facing;
+    const breathe = 1 + 0.05 * Math.sin(t / 300);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+
+    // Tail (trailing, wiggling)
+    ctx.strokeStyle = 'rgba(150,130,120,0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-7, 0);
+    const tw = Math.sin(rat.walkPhase * 2) * 3;
+    ctx.quadraticCurveTo(-14, tw, -20, Math.sin(rat.walkPhase * 2 + 0.6) * 4);
+    ctx.stroke();
+
+    // Body
+    ctx.fillStyle = 'rgba(70,62,55,0.96)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 9 * breathe, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.beginPath();
+    ctx.ellipse(8, 0, 4.5, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ears
+    ctx.fillStyle = 'rgba(70,62,55,0.96)';
+    ctx.beginPath();
+    ctx.arc(6, -3.4, 2.4, 0, Math.PI * 2);
+    ctx.arc(6, 3.4, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,150,170,0.7)';
+    ctx.beginPath();
+    ctx.arc(6, -3.4, 1.2, 0, Math.PI * 2);
+    ctx.arc(6, 3.4, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Nose (pink)
+    ctx.fillStyle = 'rgba(255,130,150,0.98)';
+    ctx.beginPath();
+    ctx.arc(12.5, 0, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Whiskers
+    ctx.strokeStyle = 'rgba(220,210,190,0.4)';
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(10, -1.5); ctx.lineTo(15, -3);
+    ctx.moveTo(10, -0.5); ctx.lineTo(16, -1);
+    ctx.moveTo(10, 1.5); ctx.lineTo(15, 3);
+    ctx.moveTo(10, 0.5); ctx.lineTo(16, 1);
+    ctx.stroke();
+
+    // Eyes — glow brighter when satiated
+    const eyeBright = 0.55 + satiety / 220;
+    ctx.fillStyle = 'rgba(255,90,120,' + eyeBright + ')';
+    ctx.beginPath();
+    ctx.arc(9, -2.1, 1.0, 0, Math.PI * 2);
+    ctx.arc(9, 2.1, 1.0, 0, Math.PI * 2);
+    ctx.fill();
+    // eye-shine core
+    ctx.fillStyle = 'rgba(255,200,210,' + (eyeBright * 0.9) + ')';
+    ctx.beginPath();
+    ctx.arc(9, -2.1, 0.4, 0, Math.PI * 2);
+    ctx.arc(9, 2.1, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawCat(s, sx, sy, hunt, inLight, t) {
+    const dx = rat.x - s.x, dy = rat.y - s.y;
+    const ang = Math.atan2(dy, dx);
+    const pulse = 0.82 + 0.18 * Math.sin(s.phase);
+
+    // Menace aura (unrotated) — faint idle, burns when stalking
+    const glowR = s.r * (2.6 + hunt * 1.8);
+    const glowA = 0.07 + inLight * 0.14 + hunt * 0.36;
+    const gg = ctx.createRadialGradient(sx, sy, 0, sx, sy, glowR);
+    gg.addColorStop(0, 'rgba(180,40,70,' + (glowA * pulse) + ')');
+    gg.addColorStop(0.5, 'rgba(110,20,45,' + (glowA * 0.5) + ')');
+    gg.addColorStop(1, 'rgba(70,10,35,0)');
+    ctx.fillStyle = gg;
+    ctx.fillRect(sx - glowR, sy - glowR, glowR * 2, glowR * 2);
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(ang);
+
+    // Body — wobbly silhouette
+    const bodyA = 0.5 + inLight * 0.42;
+    ctx.fillStyle = 'rgba(8,6,14,' + bodyA + ')';
+    ctx.beginPath();
+    const seg = 12;
+    for (let i = 0; i <= seg; i++) {
+      const a = (i / seg) * Math.PI * 2;
+      const wave = Math.sin(s.phase + i * 0.7) * 0.18;
+      const r = s.r * (1 + wave) * pulse;
+      const px = Math.cos(a) * r, py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+
+    // Cat ears — two triangles on top
+    ctx.fillStyle = 'rgba(8,6,14,' + bodyA + ')';
+    const earY = -s.r * 0.7;
+    ctx.beginPath();
+    ctx.moveTo(s.r * 0.2, earY); ctx.lineTo(s.r * 0.55, earY - s.r * 0.55); ctx.lineTo(s.r * 0.7, earY * 0.7);
+    ctx.moveTo(-s.r * 0.2, earY); ctx.lineTo(-s.r * 0.55, earY - s.r * 0.55); ctx.lineTo(-s.r * 0.7, earY * 0.7);
+    ctx.closePath(); ctx.fill();
+
+    // Rim
+    ctx.strokeStyle = 'rgba(160,40,80,' + (0.32 + hunt * 0.42) + ')';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i <= seg; i++) {
+      const a = (i / seg) * Math.PI * 2;
+      const wave = Math.sin(s.phase + i * 0.7) * 0.18;
+      const r = s.r * (1 + wave) * pulse;
+      const px = Math.cos(a) * r, py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.stroke();
+
+    // Glowing green cat eyes (tapetum lucidum) — the tell
+    const eyeY = -s.r * 0.22;
+    const eyeOff = s.r * 0.32;
+    const eyeR = s.r * 0.16 * (1 + 0.25 * Math.sin(s.phase * 2));
+    const eyeBright = 0.5 + hunt * 0.5;
+    const eg = ctx.createRadialGradient(0, eyeY, 0, 0, eyeY, eyeR * 3);
+    eg.addColorStop(0, 'rgba(120,255,150,' + (eyeBright * 0.5) + ')');
+    eg.addColorStop(1, 'rgba(80,220,110,0)');
+    ctx.fillStyle = eg;
+    ctx.fillRect(-eyeR * 3, eyeY - eyeR * 3, eyeR * 6, eyeR * 6);
+    ctx.fillStyle = 'rgba(150,255,170,' + eyeBright + ')';
+    ctx.beginPath();
+    ctx.arc(eyeOff, eyeY, eyeR, 0, Math.PI * 2);
+    ctx.arc(-eyeOff, eyeY, eyeR, 0, Math.PI * 2);
+    ctx.fill();
+    // vertical pupil slit
+    ctx.fillStyle = 'rgba(0,0,0,0.8)';
+    ctx.beginPath();
+    ctx.ellipse(eyeOff, eyeY, eyeR * 0.18, eyeR * 0.85, 0, 0, Math.PI * 2);
+    ctx.ellipse(-eyeOff, eyeY, eyeR * 0.18, eyeR * 0.85, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Whiskers
+    ctx.strokeStyle = 'rgba(200,190,170,' + (0.25 + hunt * 0.25) + ')';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(s.r * 0.7, -s.r * 0.15); ctx.lineTo(s.r * 1.25, -s.r * 0.4);
+    ctx.moveTo(s.r * 0.7, 0); ctx.lineTo(s.r * 1.3, 0);
+    ctx.moveTo(s.r * 0.7, s.r * 0.15); ctx.lineTo(s.r * 1.25, s.r * 0.4);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCrumb(c, cx, cy, near, t) {
+    const pulse = 0.7 + 0.3 * Math.sin(c.phase);
+    const alpha = 0.3 + near * 0.6;
+    // glow
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, c.r * 4);
+    g.addColorStop(0, 'rgba(255,204,0,' + (alpha * pulse * 0.5) + ')');
+    g.addColorStop(1, 'rgba(255,204,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - c.r * 4, cy - c.r * 4, c.r * 8, c.r * 8);
+    // cheese wedge (triangle)
+    ctx.fillStyle = 'rgba(255,214,60,' + alpha + ')';
+    ctx.beginPath();
+    ctx.moveTo(cx - c.r * 0.5, cy - c.r * 0.8);
+    ctx.lineTo(cx + c.r, cy);
+    ctx.lineTo(cx - c.r * 0.5, cy + c.r * 0.8);
+    ctx.closePath(); ctx.fill();
+    // hole
+    ctx.fillStyle = 'rgba(180,130,0,' + (alpha * 0.7) + ')';
+    ctx.beginPath(); ctx.arc(cx, cy, c.r * 0.22, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawNest(b, bx, by, t) {
+    const d = Math.hypot(b.x - rat.x, b.y - rat.y);
+    const pulse = 0.7 + 0.3 * Math.sin(b.phase);
+    const guideAlpha = 0.22 + Math.max(0, 1 - d / 700) * 0.45;
+    // warm burrow glow
+    const g = ctx.createRadialGradient(bx, by, 0, bx, by, b.r * 7);
+    g.addColorStop(0, 'rgba(255,204,80,' + (guideAlpha * pulse * 0.6) + ')');
+    g.addColorStop(0.3, 'rgba(255,170,40,' + (guideAlpha * pulse * 0.3) + ')');
+    g.addColorStop(1, 'rgba(255,150,40,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(bx - b.r * 7, by - b.r * 7, b.r * 14, b.r * 14);
+    // burrow hole
+    ctx.fillStyle = 'rgba(20,12,4,0.9)';
+    ctx.beginPath(); ctx.arc(bx, by, b.r * 0.7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,204,80,' + (0.5 * pulse) + ')';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(bx, by, b.r * 0.7, 0, Math.PI * 2); ctx.stroke();
+
+    // off-screen direction arrow
+    if (bx < -10 || bx > W + 10 || by < -10 || by > H + 10) {
+      const cx = W / 2, cy = H / 2;
+      const ang = Math.atan2(by - cy, bx - cx);
+      const r = Math.min(W, H) * 0.32;
+      const ax2 = cx + Math.cos(ang) * r, ay2 = cy + Math.sin(ang) * r;
+      ctx.save();
+      ctx.translate(ax2, ay2);
+      ctx.rotate(ang);
+      ctx.fillStyle = 'rgba(255,204,80,' + (0.4 + 0.3 * pulse) + ')';
+      ctx.beginPath();
+      ctx.moveTo(10, 0); ctx.lineTo(-6, -5); ctx.lineTo(-6, 5);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // ---------- Render ----------
+  function render() {
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fillRect(0, 0, W, H);
+
+    // Parallax starfield / dust motes
+    const sox = -camera.x * 0.1, soy = -camera.y * 0.1;
+    const now = performance.now();
+    ctx.fillStyle = 'rgba(200,180,120,0.5)';
+    for (let i = 0; i < 70; i++) {
+      let sx = (i * 137 + sox) % W; let sy = (i * 251 + soy) % H;
+      if (sx < 0) sx += W; if (sy < 0) sy += H;
+      const tw = 0.3 + 0.7 * Math.sin(now / 1000 + i);
+      ctx.globalAlpha = 0.14 + tw * 0.22;
+      ctx.fillRect(sx, sy, 1.5, 1.5);
+    }
+    ctx.globalAlpha = 1;
+
+    const toSX = x => x - camera.x;
+    const toSY = y => y - camera.y;
+
+    // World border
+    ctx.strokeStyle = 'rgba(255,204,0,0.1)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(toSX(0), toSY(0), world.w, world.h);
+
+    // Light pool around rat (satiety glow)
+    const lightR = 65 + (rat.charge / 100) * 150;
+    const lx = toSX(rat.x), ly = toSY(rat.y);
+    const grad = ctx.createRadialGradient(lx, ly, 0, lx, ly, lightR);
+    grad.addColorStop(0, 'rgba(255,204,80,0.26)');
+    grad.addColorStop(0.4, 'rgba(255,170,40,0.08)');
+    grad.addColorStop(1, 'rgba(255,150,30,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(lx - lightR, ly - lightR, lightR * 2, lightR * 2);
+
+    // Crumbs
+    crumbs.forEach(c => {
+      const cx = toSX(c.x), cy = toSY(c.y);
+      if (cx < -30 || cx > W + 30 || cy < -30 || cy > H + 30) return;
+      const d = Math.hypot(c.x - rat.x, c.y - rat.y);
+      const near = Math.max(0, 1 - d / lightR);
+      drawCrumb(c, cx, cy, near, now);
+    });
+
+    // Nests
+    nests.forEach(b => drawNest(b, toSX(b.x), toSY(b.y), now));
+
+    // Cats
+    cats.forEach(s => {
+      const sx = toSX(s.x), sy = toSY(s.y);
+      if (sx < -160 || sx > W + 160 || sy < -160 || sy > H + 160) return;
+      const d = Math.hypot(s.x - rat.x, s.y - rat.y);
+      const inLight = Math.max(0, 1 - d / (lightR + s.r));
+      drawCat(s, sx, sy, s.pursuing || 0, inLight, now);
+    });
+
+    // Squeak-scatter rings
+    squeaks.forEach(p => {
+      const px = toSX(p.x), py = toSY(p.y);
+      ctx.strokeStyle = 'rgba(255,232,138,' + (p.life * 0.6) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.stroke();
+    });
+
+    // Rat trail (scurry dust)
+    rat.trail.forEach(t => {
+      const tx = toSX(t.x), ty = toSY(t.y);
+      ctx.fillStyle = 'rgba(255,204,80,' + (t.life * 0.32) + ')';
+      ctx.beginPath();
+      ctx.arc(tx, ty, rat.radius * t.life * 0.6, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Particles
+    particles.forEach(p => {
+      const px = toSX(p.x), py = toSY(p.y);
+      ctx.fillStyle = 'rgba(' + p.color + ',' + p.life + ')';
+      ctx.beginPath();
+      ctx.arc(px, py, p.size * p.life, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // The rat itself
+    drawRat(lx, ly, rat.charge, now);
+
+    // Vignette
+    const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.72);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.72)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function renderAmbient() {
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fillRect(0, 0, W, H);
+    const now = performance.now();
+    ctx.fillStyle = 'rgba(200,180,120,0.5)';
+    for (let i = 0; i < 90; i++) {
+      const sx = (i * 137 + now * 0.005) % W;
+      const sy = (i * 251 + now * 0.003) % H;
+      const tw = 0.3 + 0.7 * Math.sin(now / 1000 + i);
+      ctx.globalAlpha = 0.12 + tw * 0.2;
+      ctx.fillRect(sx, sy, 1.5, 1.5);
+    }
+    ctx.globalAlpha = 1;
+    const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.min(W, H) * 0.42);
+    g.addColorStop(0, 'rgba(255,204,0,0.08)');
+    g.addColorStop(0.5, 'rgba(180,140,0,0.04)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // ---------- Flow ----------
+  function startGame() {
+    state = STATE.PLAY;
+    level = 1; score = 0; rat.charge = 100;
+    document.getElementById('hud-level').textContent = '1';
+    document.getElementById('hud-score').textContent = '0';
+    document.getElementById('screen-start').classList.add('hidden');
+    document.getElementById('screen-end').classList.add('hidden');
+    document.getElementById('hud').classList.remove('hidden');
+    document.getElementById('charge-bar').classList.remove('hidden');
+    initAudio();
+    requestGyroIfNeeded();
+    genLevel(1);
+  }
+
+  function endGame(victory) {
+    state = STATE.END;
+    if (score > best) {
+      best = score;
+      localStorage.setItem('yorotta-best', best);
+      document.getElementById('hud-best').textContent = best;
+    }
+    document.getElementById('end-depth').textContent = level;
+    document.getElementById('end-embers').textContent = score;
+    document.getElementById('end-best').textContent = best;
+    document.getElementById('end-title').textContent = victory ? 'PESÄ LÖYDETTY' : 'KISSA SAI SINUT';
+    document.getElementById('end-subtitle').textContent = victory ? 'laskeuduit syvemmälle' : 'hiljaisuus vei mukanaan';
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('charge-bar').classList.add('hidden');
+    document.getElementById('breathe').classList.remove('show');
+    document.getElementById('screen-end').classList.remove('hidden');
+    fadeAudio();
+  }
+
+  document.getElementById('btn-start').addEventListener('click', startGame);
+  document.getElementById('btn-retry').addEventListener('click', startGame);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) fadeAudio();
+  });
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
