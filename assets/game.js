@@ -28,7 +28,7 @@
     if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return; // real click is enough
     var b = startButton();
     if (b) {
-      // Let the game's own handler decide; a synthetic click is enough for all seven games.
+      // Let the game's own handler decide; a synthetic click is enough for every game.
       setTimeout(function () { if (startButton()) b.click(); }, 0);
     }
   }, true);

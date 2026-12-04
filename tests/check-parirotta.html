@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<title>ROTTA.RODEO — Parirotta + valikko check</title>
+<style>body{background:#111;color:#ddd;font-family:monospace;padding:12px}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<pre id="out">running…</pre>
+<script>
+const out = document.getElementById('out');
+const log = [];
+const ok = (name, cond, extra) => log.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' — ' + extra : ''));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function frame(src, w, h) {
+  return new Promise(resolve => {
+    const f = document.createElement('iframe');
+    f.src = src;
+    f.style.cssText = 'width:' + (w || 420) + 'px;height:' + (h || 640) + 'px;border:1px solid #333';
+    f.addEventListener('load', () => resolve(f));
+    document.body.appendChild(f);
+  });
+}
+
+function clickCard(win, canvas, i) {
+  const COLS = 4, GAP = 8, SIZE = (320 - GAP * (COLS + 1)) / COLS;
+  const col = i % COLS, row = Math.floor(i / COLS);
+  const cx = GAP + col * (SIZE + GAP) + SIZE / 2;
+  const cy = GAP + row * (SIZE + GAP) + SIZE / 2;
+  const r = canvas.getBoundingClientRect();
+  canvas.dispatchEvent(new win.MouseEvent('click', {
+    bubbles: true, cancelable: true,
+    clientX: r.left + cx * (r.width / 320),
+    clientY: r.top + cy * (r.height / 320)
+  }));
+}
+
+function pairsOf(glyphs) {
+  const seen = {}, out = [];
+  glyphs.forEach((g, i) => {
+    if (seen[g] === undefined) seen[g] = i;
+    else out.push([seen[g], i]);
+  });
+  return out;
+}
+
+(async function run() {
+  // ---- 1. shell menu ----
+  const shell = await frame('/', 1000);
+  await sleep(600);
+  const sdoc = shell.contentDocument;
+  const win2 = shell.contentWindow;
+  const btns = sdoc.querySelectorAll('#menu .menu-btn');
+  ok('valikossa 8 nappia', btns.length === 8, 'löytyi ' + btns.length);
+  const labels = Array.from(btns).map(b => b.querySelector('.menu-label').textContent.trim());
+  ok('Parirotta valikossa', labels.includes('Parirotta'), labels.join(', '));
+  const cols = win2.getComputedStyle(sdoc.getElementById('menu')).gridTemplateColumns.split(' ').length;
+  ok('grid 8 saraketta leveällä', cols === 8, cols + ' saraketta');
+  ok('help-listassa 8 peliä', sdoc.querySelectorAll('#helpGames li').length === 8);
+  ok('vinkki mainitsee 1–8', /1–8/.test(sdoc.getElementById('hint').textContent));
+  ok('ohje mainitsee 1–8', /1–8/.test(sdoc.getElementById('helpDialog').textContent));
+  const raw = await (await fetch('/')).text();
+  ok('noscript-linkki parirottaan', raw.indexOf('/games/parirotta/') !== -1);
+  ok('meta kuvaa kahdeksan peliä', /Kahdeksan/.test(raw) && !/Seitsemän/.test(raw));
+  const err404 = await (await fetch('/404.html')).text();
+  ok('404 listaa parirotan', err404.indexOf('peli=parirotta') !== -1);
+  const sw = await (await fetch('/sw.js')).text();
+  ok('SW precache sisältää parirotan', sw.indexOf('/games/parirotta/index.html') !== -1);
+
+  // ---- 2. game starts; the starting tap must not flip a card ----
+  const g = await frame('/games/parirotta/?debug');
+  await sleep(400);
+  const win = g.contentWindow, doc = g.contentDocument;
+  const canvas = doc.getElementById('gameCanvas');
+  ok('canvas löytyy', !!canvas);
+  ok('canvas on fokusoitavissa', canvas.getAttribute('tabindex') === '0');
+  ok('debug-hook', typeof win.__rrDebug === 'function');
+
+  doc.getElementById('startBtn').click();
+  await sleep(60);
+  ok('start piilottaa aloitusruudun', doc.getElementById('startScreen').style.display === 'none');
+  clickCard(win, canvas, 0);                       // within the 250 ms start guard
+  await sleep(30);
+  ok('aloitustapin jälkeen tullut klikkaus ei käännä korttia', win.__rrDebug().clicks === 0, 'clicks ' + win.__rrDebug().clicks);
+
+  await sleep(350);
+  clickCard(win, canvas, 0); await sleep(40);
+  clickCard(win, canvas, 0); await sleep(40);
+  ok('sama kortti kahdesti ei anna pistettä', win.__rrDebug().score === 0 && win.__rrDebug().clicks === 1, 'clicks ' + win.__rrDebug().clicks);
+  ok('avoin kortti raportoidaan debugissa', win.__rrDebug().open[0] === true);
+
+  // ---- 3. solve every pair on a fresh deck ----
+  doc.getElementById('restartBtn').click();
+  await sleep(400);
+  const glyphs = win.__rrDebug().glyphs.slice();
+  const pairs = pairsOf(glyphs);
+  ok('parilista 8 kpl', pairs.length === 8, JSON.stringify(pairs));
+
+  for (const [a, b] of pairs) {
+    clickCard(win, canvas, a); await sleep(80);
+    clickCard(win, canvas, b); await sleep(820);   // mismatch lock is 700 ms
+  }
+  const d = win.__rrDebug();
+  ok('kaikki 8 paria löytyi', d.pairs === 8, 'pairs ' + d.pairs);
+  const expected = 800 + Math.max(0, 60 - d.elapsed) * 5;
+  ok('pisteet = 800 + aikabonus', d.score === expected, 'score ' + d.score + ' vs ' + expected);
+  ok('peli päättyi (game over näkyy)', doc.getElementById('gameOverScreen').style.display === 'block');
+  ok('aikabonus näytetään', /Aikabonus/.test(doc.getElementById('bonusLine').textContent), doc.getElementById('bonusLine').textContent);
+  const hs = parseInt(win.localStorage.getItem('rottarodeo_highscore_parirotta'), 10);
+  ok('ennätys tallentui localStorageen', hs === d.score, 'hs ' + hs + ' vs ' + d.score);
+  ok('ennätys näkyy ruudulla', doc.getElementById('highScore').textContent === String(hs));
+
+  // ---- 4. mismatch penalty + cards flip back ----
+  doc.getElementById('restartBtn').click();
+  await sleep(400);
+  const gl2 = win.__rrDebug().glyphs;
+  const p2 = pairsOf(gl2);
+  clickCard(win, canvas, p2[0][0]); await sleep(80);
+  clickCard(win, canvas, p2[0][1]); await sleep(120);
+  ok('parista +100', win.__rrDebug().score === 100, 'score ' + win.__rrDebug().score);
+
+  const other = gl2.findIndex((gl, i) => gl !== gl2[p2[0][0]]);
+  const alsoOther = gl2.findIndex((gl, i) => i !== other && gl !== gl2[other] && gl !== gl2[p2[0][0]]);
+  clickCard(win, canvas, other); await sleep(80);
+  clickCard(win, canvas, alsoOther); await sleep(120);
+  ok('hutilyönti vähentää 20', win.__rrDebug().score === 80, 'score ' + win.__rrDebug().score);
+  await sleep(800);
+  const st = win.__rrDebug();
+  ok('hutikortit kääntyvät takaisin', st.open[other] === false && st.open[alsoOther] === false && st.matched.filter(Boolean).length === 2);
+
+  // ---- 5. landscape: the HUD must stay visible ----
+  const land = await frame('/games/parirotta/', 640, 320);
+  await sleep(500);
+  const ldoc = land.contentDocument;
+  const srect = ldoc.querySelector('.score').getBoundingClientRect();
+  ok('HUD näkyy matalassa ruudussa (320 px)', srect.width > 0 && srect.height > 0, Math.round(srect.width) + 'x' + Math.round(srect.height));
+  const crect = ldoc.getElementById('gameCanvas').getBoundingClientRect();
+  ok('canvas mahtuu matalaan ruutuun', crect.height <= 320 && crect.height > 100, Math.round(crect.width) + 'x' + Math.round(crect.height));
+
+  out.textContent = log.join('\n') + '\nDONE ' + log.filter(l => l.startsWith('FAIL')).length + ' failures';
+})().catch(e => { out.textContent = 'ERROR ' + (e && e.stack || e); });
+</script>
+</body>
+</html>

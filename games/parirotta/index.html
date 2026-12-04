@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>PARIROTTA — ROTTA.RODEO</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; touch-action: manipulation; user-select: none; }
+    body {
+      background: #0a0a0a; color: #e0e0e0; font-family: 'VT323', monospace;
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; overflow: hidden;
+    }
+    h1 { font-size: 2.5rem; color: #ffcc00; text-shadow: 0 0 10px #ffcc0066; margin-bottom: 10px; }
+    .score { font-size: 1.4rem; color: #888; margin-bottom: 12px; text-align: center; }
+    .score b { color: #ffcc00; font-weight: normal; }
+    #gameCanvas { background: #111; border: 2px solid #333; border-radius: 8px; }
+    .screen {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.92); padding: 24px; border: 2px solid #ffcc00;
+      text-align: center; z-index: 10; border-radius: 10px; width: min(320px, 92vw);
+    }
+    .screen h2 { color: #ffcc00; font-size: 1.8rem; margin-bottom: 12px; }
+    .screen p { color: #888; font-size: 1.15rem; margin-bottom: 14px; line-height: 1.35; }
+    .screen p b { color: #ffcc00; font-weight: normal; }
+    .btn {
+      background: #ffcc00; color: #0a0a0a; border: none; padding: 12px 30px;
+      font-family: inherit; font-size: 1.5rem; cursor: pointer; border-radius: 4px; width: 100%;
+    }
+    .container { position: relative; }
+    #newHighScore { color: #ffcc00; font-size: 1.5rem; text-shadow: 0 0 8px #ffcc00aa; }
+    /* Shared CSS hides .score in very short frames; this game needs pairs/score/time visible. */
+    @media (max-height: 430px) {
+      body .score { display: block !important; font-size: .95rem; margin-bottom: 2px; }
+    }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+    }
+  </style>
+  <meta name="description" content="Parirotta: käännä kortit ja löydä parit muistista. ROTTA.RODEO-minipeli.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="canonical" href="https://rotta.rodeo/?peli=parirotta">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/game.css">
+</head>
+<body>
+  <div class="score">PARIT: <b><span id="pairs">0</span>/8</b> · PISTEET: <b><span id="score">0</span></b> · AIKA: <b><span id="clock">0</span></b>s</div>
+
+  <div class="container">
+    <canvas id="gameCanvas" width="320" height="320" tabindex="0" aria-label="Parirottan pelialue: 4 x 4 korttia"></canvas>
+
+    <div class="screen" id="startScreen">
+      <h2>MUISTA PARIT!</h2>
+      <p>Käännä kaksi korttia kerrallaan. Löydetty pari <b>+100</b>, hutilyönti <b>−20</b>, nopeudesta lopussa lisäpisteitä.</p>
+      <button class="btn" id="startBtn">ALOITA</button>
+    </div>
+
+    <div class="screen" id="gameOverScreen" style="display:none">
+      <h2>KAIKKI PARIT!</h2>
+      <p>Pisteet: <b><span id="finalScore">0</span></b> · Aika: <span id="finalTime">0</span> s · Klikkauksia: <span id="finalClicks">0</span></p>
+      <p id="bonusLine"></p>
+      <p>ENNÄTYS: <b><span id="highScore">0</span></b></p>
+      <p id="newHighScore" style="display:none">UUSI ENNÄTYS!</p>
+      <button class="btn" id="restartBtn">UUDESTAAN</button>
+    </div>
+  </div>
+
+  <p id="live" class="visually-hidden" role="status" aria-live="polite"></p>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const pairsEl = document.getElementById('pairs');
+    const scoreEl = document.getElementById('score');
+    const clockEl = document.getElementById('clock');
+    const startScreen = document.getElementById('startScreen');
+    const gameOverScreen = document.getElementById('gameOverScreen');
+    const finalScoreEl = document.getElementById('finalScore');
+    const finalTimeEl = document.getElementById('finalTime');
+    const finalClicksEl = document.getElementById('finalClicks');
+    const highScoreEl = document.getElementById('highScore');
+    const newHighScoreEl = document.getElementById('newHighScore');
+    const liveEl = document.getElementById('live');
+
+    const HIGH_SCORE_KEY = 'rottarodeo_highscore_parirotta';
+    const PAIRS = ['🧀', '🐀', '🌙', '🏠', '🛡️', '🎯', '🐟', '⭐'];
+    const COLS = 4, ROWS = 4, GAP = 8;
+    const SIZE = (canvas.width - GAP * (COLS + 1)) / COLS;   // 70 px
+    const MATCH_POINTS = 100, MISS_POINTS = 20;
+    const PAR_TIME = 60;                                     // sekuntia ennen kuin aikabonus alkaa laskea
+
+    let cards = [];
+    let first = null, second = null, lock = false;
+    let pairsFound = 0, score = 0, clicks = 0;
+    let startedAt = 0, elapsed = 0, finished = false;
+    let cursor = 0;
+    let highScore = 0;
+    try { highScore = parseInt(localStorage.getItem(HIGH_SCORE_KEY), 10) || 0; } catch (e) {}
+    let timerId = null;
+    let justStarted = 0;        // tap-to-start guard: the same tap must not flip a card
+    let pausedAt = 0;
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function buildDeck() {
+      cards = shuffle(PAIRS.concat(PAIRS).map(glyph => ({ glyph, matched: false, open: false })));
+    }
+
+    function cardRect(i) {
+      const col = i % COLS, row = Math.floor(i / COLS);
+      return { x: GAP + col * (SIZE + GAP), y: GAP + row * (SIZE + GAP), w: SIZE, h: SIZE };
+    }
+
+    function startGame() {
+      startScreen.style.display = 'none';
+      gameOverScreen.style.display = 'none';
+      buildDeck();
+      first = second = null;
+      lock = false;
+      pairsFound = 0;
+      score = 0;
+      clicks = 0;
+      cursor = 0;
+      finished = false;
+      startedAt = performance.now();
+      justStarted = startedAt;
+      pausedAt = 0;
+      clockEl.textContent = '0';
+      pairsEl.textContent = '0';
+      scoreEl.textContent = '0';
+      clearInterval(timerId);
+      timerId = setInterval(tick, 500);
+      draw();
+      try { canvas.focus({ preventScroll: true }); } catch (e) {}
+    }
+
+    function tick() {
+      if (finished) return;
+      elapsed = Math.floor((performance.now() - startedAt) / 1000);
+      clockEl.textContent = String(elapsed);
+    }
+
+    function flip(i) {
+      if (finished || lock) return;
+      if (performance.now() - justStarted < 250) return;   // the tap that started the game is not a card tap
+      const card = cards[i];
+      if (!card || card.matched || card.open) return;
+
+      card.open = true;
+      clicks++;
+      draw();
+
+      if (first === null) {
+        first = i;
+        liveEl.textContent = 'Kortti ' + (i + 1) + ': ' + card.glyph + '.';
+        return;
+      }
+      second = i;
+
+      if (cards[first].glyph === cards[second].glyph) {
+        const a = first, b = second;
+        cards[a].matched = cards[b].matched = true;
+        pairsFound++;
+        score += MATCH_POINTS;
+        pairsEl.textContent = String(pairsFound);
+        scoreEl.textContent = String(score);
+        liveEl.textContent = 'Pari löytyi: ' + cards[a].glyph;
+        first = second = null;
+        draw();
+        if (pairsFound === PAIRS.length) finish();
+      } else {
+        score = Math.max(0, score - MISS_POINTS);
+        scoreEl.textContent = String(score);
+        liveEl.textContent = 'Ei pari. Yritä uudelleen.';
+        lock = true;
+        setTimeout(() => {
+          if (first !== null && second !== null) cards[first].open = cards[second].open = false;
+          first = second = null;
+          lock = false;
+          draw();
+        }, 700);
+      }
+    }
+
+    function finish() {
+      finished = true;
+      clearInterval(timerId);
+      elapsed = Math.floor((performance.now() - startedAt) / 1000);
+      const timeBonus = Math.max(0, PAR_TIME - elapsed) * 5;
+      score += timeBonus;
+      scoreEl.textContent = String(score);
+      clockEl.textContent = String(elapsed);
+
+      finalScoreEl.textContent = String(score);
+      finalTimeEl.textContent = String(elapsed);
+      finalClicksEl.textContent = String(clicks);
+      const isNewHigh = score > highScore;
+      if (isNewHigh) {
+        highScore = score;
+        try { localStorage.setItem(HIGH_SCORE_KEY, String(highScore)); } catch (e) {}
+      }
+      document.getElementById('bonusLine').textContent =
+        'Aikabonus ' + timeBonus + ' p (' + Math.max(0, PAR_TIME - elapsed) + ' s alle ' + PAR_TIME + ' s)';
+      highScoreEl.textContent = String(highScore);
+      newHighScoreEl.style.display = isNewHigh ? 'block' : 'none';
+      gameOverScreen.style.display = 'block';
+      liveEl.textContent = 'Peli päättyi. Pisteet ' + score + ', aika ' + elapsed + ' sekuntia.';
+      try { document.getElementById('restartBtn').focus({ preventScroll: true }); } catch (e) {}
+    }
+
+    function draw() {
+      ctx.fillStyle = '#111';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      cards.forEach((card, i) => {
+        if (!card) return;
+        const r = cardRect(i);
+        const isCursor = i === cursor && !finished && startScreen.style.display === 'none';
+
+        if (card.matched) {
+          ctx.fillStyle = '#16240f';
+          ctx.strokeStyle = '#3f6b2a';
+        } else if (card.open) {
+          ctx.fillStyle = '#2a2410';
+          ctx.strokeStyle = '#ffcc00';
+        } else {
+          ctx.fillStyle = '#1b1b1b';
+          ctx.strokeStyle = (i === first) ? '#ffcc00' : '#333';
+        }
+        ctx.lineWidth = isCursor ? 3 : 2;
+        if (isCursor) ctx.strokeStyle = '#ffcc00';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(r.x, r.y, r.w, r.h, 8);
+        else ctx.rect(r.x, r.y, r.w, r.h);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (card.open || card.matched) {
+          ctx.globalAlpha = card.matched ? 0.55 : 1;
+          ctx.font = '34px "VT323", monospace';
+          ctx.fillStyle = '#f2f2f2';
+          ctx.fillText(card.glyph, r.x + r.w / 2, r.y + r.h / 2 + 1);
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.font = '28px "VT323", monospace';
+          ctx.fillStyle = '#555';
+          ctx.fillText('?', r.x + r.w / 2, r.y + r.h / 2 + 1);
+        }
+      });
+    }
+
+    function cardAt(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const x = (clientX - rect.left) * scaleX;
+      const y = (clientY - rect.top) * scaleY;
+      for (let i = 0; i < cards.length; i++) {
+        const r = cardRect(i);
+        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return i;
+      }
+      return -1;
+    }
+
+    canvas.addEventListener('click', e => {
+      const i = cardAt(e.clientX, e.clientY);
+      if (i >= 0) { cursor = i; flip(i); }
+    });
+
+    document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName || '').toUpperCase();
+      if (startScreen.style.display !== 'none') {
+        /* Keep real controls usable: Enter on a focused link/button must do its own thing. */
+        if (tag === 'A' || tag === 'BUTTON') return;
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); startGame(); }
+        return;
+      }
+      if (finished) {
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); startGame(); }
+        return;
+      }
+      const cols = COLS;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); cursor = (cursor + cards.length - 1) % cards.length; draw(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); cursor = (cursor + 1) % cards.length; draw(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); cursor = (cursor - cols + cards.length) % cards.length; draw(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); cursor = (cursor + cols) % cards.length; draw(); }
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(cursor); }
+    });
+
+    /* Hidden time must not eat the speed bonus: shift the start by the paused span. */
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearInterval(timerId);
+        pausedAt = performance.now();
+      } else if (!finished && startScreen.style.display === 'none') {
+        if (pausedAt) { startedAt += performance.now() - pausedAt; pausedAt = 0; }
+        timerId = setInterval(tick, 500);
+        tick();
+      }
+    });
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+
+    buildDeck();
+    draw();
+
+    /* Test hook: only with ?debug in the URL (used by tests/check-parirotta.html). */
+    if (location.search.indexOf('debug') !== -1) {
+      window.__rrDebug = function () {
+        return { glyphs: cards.map(function (c) { return c.glyph; }), matched: cards.map(function (c) { return c.matched; }), open: cards.map(function (c) { return c.open; }), score: score, pairs: pairsFound, clicks: clicks, finished: finished, elapsed: elapsed };
+      };
+    }
+  </script>
+  <script src="/assets/game.js" defer></script>
+</body>
+</html>

@@ -4,25 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ROTTA.RODEO — rottateemaiset minipelit</title>
-  <meta name="description" content="Seitsemän pientä rottapeliä selaimessa: Häntärotta, Juustokiire, Vartija, Kymppi, Loikka, Varastorotta ja Yörotta. Ei mainoksia.">
+  <meta name="description" content="Kahdeksan pientä rottapeliä selaimessa: Häntärotta, Juustokiire, Vartija, Kymppi, Loikka, Varastorotta, Yörotta ja Parirotta. Ei mainoksia.">
   <meta name="theme-color" content="#0a0a0a">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://rotta.rodeo/">
 
   <meta property="og:site_name" content="ROTTA.RODEO">
   <meta property="og:title" content="ROTTA.RODEO — rottateemaiset minipelit">
-  <meta property="og:description" content="Seitsemän pientä rottapeliä selaimessa. Ei asennuksia, ei mainoksia.">
+  <meta property="og:description" content="Kahdeksan pientä rottapeliä selaimessa. Ei asennuksia, ei mainoksia.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rotta.rodeo/">
-  <meta property="og:image" content="https://rotta.rodeo/assets/og.png">
+  <meta property="og:image" content="https://rotta.rodeo/assets/og.png?v=8">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="ROTTA.RODEO — seitsemän rottapeliä selaimessa">
+  <meta property="og:image:alt" content="ROTTA.RODEO — kahdeksan rottapeliä selaimessa">
   <meta property="og:locale" content="fi_FI">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ROTTA.RODEO — rottateemaiset minipelit">
-  <meta name="twitter:description" content="Seitsemän pientä rottapeliä selaimessa. Ei asennuksia, ei mainoksia.">
-  <meta name="twitter:image" content="https://rotta.rodeo/assets/og.png">
+  <meta name="twitter:description" content="Kahdeksan pientä rottapeliä selaimessa. Ei asennuksia, ei mainoksia.">
+  <meta name="twitter:image" content="https://rotta.rodeo/assets/og.png?v=8">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -36,7 +36,7 @@
     "name": "ROTTA.RODEO",
     "url": "https://rotta.rodeo/",
     "inLanguage": "fi",
-    "description": "Seitsemän rottateemaista minipeliä selaimessa."
+    "description": "Kahdeksan rottateemaista minipeliä selaimessa."
   }
   </script>
 
@@ -171,7 +171,7 @@
 
     .game-menu {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(8, minmax(0, 1fr));
       gap: 6px;
       width: 100%;
     }
@@ -315,7 +315,8 @@
         <a href="/games/rotankymmenen/">Kymppi</a> ·
         <a href="/games/rotanloikka/">Loikka</a> ·
         <a href="/games/varastorotta/">Varastorotta</a> ·
-        <a href="/games/yorotta/">Yörotta</a>
+        <a href="/games/yorotta/">Yörotta</a> ·
+        <a href="/games/parirotta/">Parirotta</a>
       </p>
     </div>
   </noscript>
@@ -326,14 +327,14 @@
 
   <p id="live" class="visually-hidden" role="status" aria-live="polite"></p>
   <div id="hint" class="hint" hidden>
-    <span>Vinkki: vaihda peliä näppäimillä <b>1–7</b>, arvo satunnainen <b>R</b>:llä.</span>
+    <span>Vinkki: vaihda peliä näppäimillä <b>1–8</b>, arvo satunnainen <b>R</b>:llä.</span>
     <button type="button" id="hintClose" aria-label="Sulje vinkki">✕</button>
   </div>
 
   <dialog id="helpDialog" aria-labelledby="helpTitle">
     <h2 id="helpTitle">MITEN PELATAAN</h2>
     <ul>
-      <li><span>Vaihda peliä</span><span>1–7 tai napauta</span></li>
+      <li><span>Vaihda peliä</span><span>1–8 tai napauta</span></li>
       <li><span>Satunnainen peli</span><span>R</span></li>
       <li><span>Koko ruutu</span><span>F</span></li>
       <li><span>Ohjeet</span><span>?</span></li>
@@ -342,7 +343,7 @@
     <h3>Pelit</h3>
     <ul id="helpGames"></ul>
     <h3>Tietoa</h3>
-    <p class="about">Seitsemän pientä rottapeliä, ei mainoksia eikä seurantaa. Ennätykset tallentuvat vain tähän selaimeen. Pelit toimivat myös suoraan osoitteesta <a href="/games/yorotta/">/games/&lt;peli&gt;/</a>.</p>
+    <p class="about">Kahdeksan pientä rottapeliä, ei mainoksia eikä seurantaa. Ennätykset tallentuvat vain tähän selaimeen. Pelit toimivat myös suoraan osoitteesta <a href="/games/yorotta/">/games/&lt;peli&gt;/</a>.</p>
     <div class="close-row">
       <button class="icon-btn" id="closeHelp" type="button">SULJE</button>
     </div>
@@ -356,7 +357,8 @@
       { slug: 'rotankymmenen',  name: 'Kymppi',       icon: '🎯', desc: 'Tähtää ja kerää pisteet.' },
       { slug: 'rotanloikka',    name: 'Loikka',       icon: '🦅', desc: 'Hyppää esteiden yli.' },
       { slug: 'varastorotta',   name: 'Varastorotta', icon: '🏠', desc: 'Pysy poissa valokeilasta.' },
-      { slug: 'yorotta',        name: 'Yörotta',      icon: '🌙', desc: 'Rauhallinen mietiskelypeli.' }
+      { slug: 'yorotta',        name: 'Yörotta',      icon: '🌙', desc: 'Rauhallinen mietiskelypeli.' },
+      { slug: 'parirotta',      name: 'Parirotta',    icon: '🧠', desc: 'Käännä kortit ja muista parit.' }
     ];
 
     const KEY = slug => slug === 'yorotta' ? 'yorotta-best' : 'rottarodeo_highscore_' + slug;
@@ -524,6 +526,9 @@
         if (window.matchMedia('(pointer: coarse)').matches) return;
         setTimeout(() => {
           const el = document.getElementById('hint');
+          const nav = document.querySelector('nav');
+          /* Keep the toast above the game menu: the menu is two rows tall now. */
+          if (nav) el.style.bottom = (nav.offsetHeight + 14) + 'px';
           el.hidden = false;
           setTimeout(() => { el.hidden = true; }, 9000);
         }, 1400);

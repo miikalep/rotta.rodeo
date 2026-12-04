@@ -2,7 +2,7 @@
    Cache version is bumped manually on releases; old caches are dropped on activate.
    Strategy: navigations network-first (a new deploy is visible on the FIRST load),
    static assets cache-first (fast, and offline play works). */
-const CACHE = 'rr-v8';
+const CACHE = 'rr-v9';
 const ASSETS = [
   '/',
   '/index.html',
@@ -21,7 +21,8 @@ const ASSETS = [
   '/games/rotankymmenen/index.html',
   '/games/rotanloikka/index.html',
   '/games/varastorotta/index.html',
-  '/games/yorotta/index.html'
+  '/games/yorotta/index.html',
+  '/games/parirotta/index.html'
 ];
 
 self.addEventListener('install', event => {

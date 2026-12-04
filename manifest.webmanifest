@@ -1,7 +1,7 @@
 {
   "name": "ROTTA.RODEO",
   "short_name": "ROTTA",
-  "description": "Seitsemän rottateemaista minipeliä selaimessa.",
+  "description": "Kahdeksan rottateemaista minipeliä selaimessa.",
   "lang": "fi",
   "start_url": "/?peli=matopeli",
   "scope": "/",
