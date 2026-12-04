@@ -4,23 +4,28 @@
   'use strict';
 
   // 1) Arrow keys / space are game controls inside an iframe: stop the page from scrolling.
+  //    Space on a focused button must keep activating it, so it is left alone there.
   window.addEventListener('keydown', function (e) {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Spacebar'].indexOf(e.key) !== -1) {
-      e.preventDefault();
-    }
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Spacebar'].indexOf(e.key) === -1) return;
+    if ((e.key === ' ' || e.key === 'Spacebar') && e.target && e.target.tagName === 'BUTTON') return;
+    e.preventDefault();
   }, { passive: false });
 
   // 2) Tapping the play field should start the game, not only the ALOITA button.
   function startButton() {
     var btns = Array.prototype.slice.call(document.querySelectorAll('button'));
     return btns.filter(function (b) {
-      return /^(aloita|pelaa|start)$/i.test(b.textContent.trim()) && b.offsetParent !== null;
+      return /^(aloita|pelaa|start|sulje ovi)$/i.test(b.textContent.trim()) && b.offsetParent !== null;
     })[0];
   }
 
   document.addEventListener('pointerdown', function (e) {
     var canvas = document.getElementById('gameCanvas') || document.getElementById('game');
-    if (!canvas || !canvas.contains(e.target)) return;
+    var inField = canvas && canvas.contains(e.target);
+    // Some games put a full-size start overlay above the canvas: treat taps there as "start" too.
+    var onOverlay = !!(e.target.closest && e.target.closest('#startScreen, .screen, .overlay'));
+    if (!inField && !onOverlay) return;
+    if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return; // real click is enough
     var b = startButton();
     if (b) {
       // Let the game's own handler decide; a synthetic click is enough for all seven games.
@@ -47,7 +52,7 @@
     }
   }
   snapshot();
-  setInterval(snapshot, 2000);
+  setInterval(snapshot, 8000);
   // 4) Canvas games have no accessible name of their own: label them once here.
   var playfield = document.getElementById('gameCanvas') || document.getElementById('game');
   if (playfield && !playfield.getAttribute('role')) {

@@ -232,6 +232,7 @@
       padding: 10px 14px; font-size: 1.05rem; color: var(--ink);
       box-shadow: 0 10px 30px rgba(0,0,0,.6); max-width: min(92vw, 520px);
     }
+    .hint[hidden] { display: none; }
     .hint b { color: var(--gold); font-weight: normal; }
     .hint button {
       background: none; border: none; color: var(--dim); font-family: inherit;
@@ -239,6 +240,11 @@
     }
     .noscript { margin: auto; padding: 24px; text-align: center; color: var(--ink); font-size: 1.2rem; }
     .noscript a { color: var(--gold); }
+
+    /* Keyboard hint is useless on touch devices and would cover the menu. */
+    @media (pointer: coarse) {
+      .hint { display: none; }
+    }
 
     @media (max-width: 700px) {
       :root { --header-h: 60px; }
@@ -515,8 +521,11 @@
     (function firstRunHint() {
       try {
         if (localStorage.getItem('rr-hint-seen')) return;
+        if (window.matchMedia('(pointer: coarse)').matches) return;
         setTimeout(() => {
-          document.getElementById('hint').hidden = false;
+          const el = document.getElementById('hint');
+          el.hidden = false;
+          setTimeout(() => { el.hidden = true; }, 9000);
         }, 1400);
       } catch (e) {}
     })();

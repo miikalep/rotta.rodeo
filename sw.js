@@ -1,6 +1,8 @@
 /* ROTTA.RODEO service worker — offline play, no tracking.
-   Cache version is bumped manually on releases; old caches are dropped on activate. */
-const CACHE = 'rr-v6';
+   Cache version is bumped manually on releases; old caches are dropped on activate.
+   Strategy: navigations network-first (a new deploy is visible on the FIRST load),
+   static assets cache-first (fast, and offline play works). */
+const CACHE = 'rr-v7';
 const ASSETS = [
   '/',
   '/index.html',
@@ -38,18 +40,33 @@ self.addEventListener('activate', event => {
   );
 });
 
+function put(req, res) {
+  if (res && res.status === 200 && res.type === 'basic') {
+    const copy = res.clone();
+    caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+  }
+  return res;
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+
+  // Navigations: network first, then cache, then the precached 404 page.
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then(res => put(req, res))
+        .catch(() => caches.match(req, { ignoreSearch: true })
+          .then(hit => hit || caches.match('/404.html')))
+    );
+    return;
+  }
+
+  // Static assets: cache first, revalidate in the background.
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => {
-      const net = fetch(req).then(res => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
-        }
-        return res;
-      }).catch(() => hit);
+      const net = fetch(req).then(res => put(req, res)).catch(() => hit);
       return hit || net;
     })
   );

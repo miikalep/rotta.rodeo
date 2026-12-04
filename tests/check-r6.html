@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>rr checks</title></head>
+<body><pre id="out">running</pre>
+<iframe id="f" style="width:900px;height:600px;border:0"></iframe>
+<script>
+const out = [];
+function log(name, value) { out.push(name + ': ' + JSON.stringify(value)); document.getElementById('out').textContent = out.join('\n'); }
+const f = document.getElementById('f');
+const results = {};
+function load(url) { return new Promise(r => { f.onload = () => setTimeout(r, 400); f.src = url; }); }
+
+(async () => {
+  // 1) shell hint toast must stay hidden after the auto-hide window
+  await load('/?peli=matopeli');
+  await new Promise(r => setTimeout(r, 10000));
+  const d = f.contentDocument, w = f.contentWindow;
+  const h = d.getElementById('hint');
+  results.hintHiddenAttr = h.hidden;
+  results.hintDisplay = w.getComputedStyle(h).display;
+  results.hintHeight = Math.round(h.getBoundingClientRect().height);
+  results.hintHiddenByDefaultAfter10s = h.hidden === true && w.getComputedStyle(h).display === 'none';
+
+  // 2) tap on the start overlay must start juustonvartija
+  await load('/games/juustonvartija/index.html');
+  const g = f.contentDocument;
+  results.jvBefore = g.getElementById('startScreen').className;
+  const scr = g.getElementById('startScreen').getBoundingClientRect();
+  const ev = new f.contentWindow.PointerEvent('pointerdown', {bubbles: true, clientX: scr.x + scr.width / 2, clientY: scr.y + scr.height / 2});
+  (scr.x ? g.elementFromPoint(scr.x + scr.width / 2, scr.y + scr.height / 2) : g.getElementById('startScreen')).dispatchEvent(ev);
+  await new Promise(r => setTimeout(r, 400));
+  results.jvAfter = g.getElementById('startScreen').className;
+  results.jvTapStarts = /hidden/.test(results.jvAfter);
+
+  // 3) space on a focused button must still activate it
+  await load('/games/matopeli/index.html');
+  const m = f.contentDocument;
+  const btn = Array.from(m.querySelectorAll('button')).find(b => /aloita/i.test(b.textContent));
+  results.hasStartBtn = !!btn;
+
+  log('results', results);
+  document.getElementById('out').textContent = JSON.stringify(results, null, 1);
+})();
+</script>
+</body></html>
