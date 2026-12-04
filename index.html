@@ -221,6 +221,22 @@
     dialog .about { font-size: 1.05rem; color: var(--dim); line-height: 1.35; }
     dialog .about a { color: var(--gold); }
 
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+    }
+    .hint {
+      position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%);
+      z-index: 20; display: flex; align-items: center; gap: 12px;
+      background: #14161a; border: 2px solid var(--line); border-radius: 10px;
+      padding: 10px 14px; font-size: 1.05rem; color: var(--ink);
+      box-shadow: 0 10px 30px rgba(0,0,0,.6); max-width: min(92vw, 520px);
+    }
+    .hint b { color: var(--gold); font-weight: normal; }
+    .hint button {
+      background: none; border: none; color: var(--dim); font-family: inherit;
+      font-size: 1.2rem; cursor: pointer; padding: 2px 6px;
+    }
     .noscript { margin: auto; padding: 24px; text-align: center; color: var(--ink); font-size: 1.2rem; }
     .noscript a { color: var(--gold); }
 
@@ -298,6 +314,12 @@
   <nav aria-label="Pelivalikko">
     <div class="game-menu" id="menu"></div>
   </nav>
+
+  <p id="live" class="visually-hidden" role="status" aria-live="polite"></p>
+  <div id="hint" class="hint" hidden>
+    <span>Vinkki: vaihda peliä näppäimillä <b>1–7</b>, arvo satunnainen <b>R</b>:llä.</span>
+    <button type="button" id="hintClose" aria-label="Sulje vinkki">✕</button>
+  </div>
 
   <dialog id="helpDialog" aria-labelledby="helpTitle">
     <h2 id="helpTitle">MITEN PELATAAN</h2>
@@ -393,6 +415,8 @@
       });
       if (updateUrl !== false) history.pushState({ slug: game.slug }, '', '?peli=' + game.slug);
       document.title = game.name + ' — ROTTA.RODEO';
+      const live = document.getElementById('live');
+      if (live) live.textContent = game.name + ' avattu.';
       loader.classList.remove('is-hidden');
       refreshScores();
     }
@@ -471,6 +495,23 @@
     document.getElementById('helpGames').innerHTML = GAMES.map((g, i) =>
       '<li><span>' + (i + 1) + '. ' + g.icon + ' ' + g.name + '</span><span>' + g.desc + '</span></li>'
     ).join('');
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    }
+
+    (function firstRunHint() {
+      try {
+        if (localStorage.getItem('rr-hint-seen')) return;
+        setTimeout(() => {
+          document.getElementById('hint').hidden = false;
+        }, 1400);
+      } catch (e) {}
+    })();
+    document.getElementById('hintClose').addEventListener('click', () => {
+      document.getElementById('hint').hidden = true;
+      try { localStorage.setItem('rr-hint-seen', '1'); } catch (e) {}
+    });
 
     buildMenu();
     const wanted = new URLSearchParams(location.search).get('peli');
