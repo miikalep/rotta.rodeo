@@ -29,10 +29,10 @@ body { overflow-y: auto; overflow-x: hidden; }
 /* Canvases are authored at 320x320 (or full-window for Yörotta). Never let them
    overflow the frame; shrink to fit either axis and keep the aspect ratio. */
 #gameCanvas {
-  max-width: min(100%, 92vw);
-  max-height: calc(100dvh - 170px);
-  width: auto;
+  width: min(calc(100vw - 24px), calc(100vh - 150px));
   height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 150px);
   image-rendering: pixelated;
 }
 
@@ -43,14 +43,14 @@ h1 { font-size: clamp(1.25rem, 4.6vh, 2.5rem); margin-bottom: 8px; }
   body { padding: 6px; }
   h1 { font-size: 1.1rem; margin-bottom: 2px; }
   .score { font-size: 1rem; margin-bottom: 4px; }
-  #gameCanvas { max-height: calc(100dvh - 110px); }
+  #gameCanvas { width: min(calc(100vw - 12px), calc(100vh - 96px)); height: auto; max-height: calc(100vh - 96px); }
 }
 
 @media (max-height: 430px) {
   h1 { display: none; }
   body { padding: 2px; gap: 0; }
   .score { display: none; }
-  #gameCanvas { max-height: calc(100dvh - 64px); }
+  #gameCanvas { width: min(calc(100vw - 6px), calc(100vh - 60px)); height: auto; max-height: calc(100vh - 60px); }
   .controls { margin-top: 2px; }
   .screen { padding: 10px 14px; max-height: calc(100dvh - 8px); overflow: auto; }
   .screen h2 { font-size: 1.1rem; margin-bottom: 4px; }

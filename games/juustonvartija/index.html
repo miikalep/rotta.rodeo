@@ -2,7 +2,7 @@
 <html lang="fi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>JUUSTON VARTIJA — ROTTA.RODEO</title>
   <style>
     
@@ -286,8 +286,9 @@
     canvas.addEventListener('mousedown', (e) => {
       if (!gameRunning) return;
       const rect = canvas.getBoundingClientRect();
-      const mouseX = e.clientX - rect.left;
-      const mouseY = e.clientY - rect.top;
+      const _sx = canvas.width / rect.width, _sy = canvas.height / rect.height;
+      const mouseX = (e.clientX - rect.left) * _sx;
+      const mouseY = (e.clientY - rect.top) * _sy;
 
       for (let i = rats.length - 1; i >= 0; i--) {
         const r = rats[i];
@@ -307,8 +308,9 @@
       e.preventDefault();
       const rect = canvas.getBoundingClientRect();
       const touch = e.touches[0];
-      const mouseX = touch.clientX - rect.left;
-      const mouseY = touch.clientY - rect.top;
+      const _sx = canvas.width / rect.width, _sy = canvas.height / rect.height;
+      const mouseX = (touch.clientX - rect.left) * _sx;
+      const mouseY = (touch.clientY - rect.top) * _sy;
 
       for (let i = rats.length - 1; i >= 0; i--) {
         const r = rats[i];

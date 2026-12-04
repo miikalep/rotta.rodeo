@@ -48,7 +48,14 @@
   }
   snapshot();
   setInterval(snapshot, 2000);
-  // 4) Direct visitors (not inside the shell iframe) get a way back to the arcade.
+  // 4) Canvas games have no accessible name of their own: label them once here.
+  var playfield = document.getElementById('gameCanvas') || document.getElementById('game');
+  if (playfield && !playfield.getAttribute('role')) {
+    playfield.setAttribute('role', 'application');
+    playfield.setAttribute('aria-label', document.title.replace(/\s*—\s*ROTTA\.RODEO$/, '') + ' — pelialue');
+  }
+
+  // 5) Direct visitors (not inside the shell iframe) get a way back to the arcade.
   if (window.top === window && !document.querySelector('.rr-back')) {
     var a = document.createElement('a');
     a.className = 'rr-back';

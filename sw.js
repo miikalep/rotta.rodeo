@@ -1,6 +1,6 @@
 /* ROTTA.RODEO service worker — offline play, no tracking.
    Cache version is bumped manually on releases; old caches are dropped on activate. */
-const CACHE = 'rr-v5';
+const CACHE = 'rr-v6';
 const ASSETS = [
   '/',
   '/index.html',

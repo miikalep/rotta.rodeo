@@ -251,9 +251,12 @@
       .menu-btn { min-height: 50px; }
       .menu-label { font-size: .85rem; }
     }
-    @media (max-width: 340px) {
-      .game-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .menu-best { font-size: .75rem; }
+    @media (max-width: 380px) {
+      .game-menu { gap: 4px; }
+      .menu-btn { min-height: 44px; padding: 3px 2px; }
+      .menu-icon { font-size: 1.1rem; }
+      .menu-label { font-size: .78rem; }
+      .menu-best { font-size: .7rem; }
     }
     @media (max-height: 560px) {
       :root { --header-h: 46px; }
@@ -454,14 +457,17 @@
       document.getElementById('closeHelp').focus();
     });
     document.getElementById('closeHelp').addEventListener('click', () => helpDialog.close());
-    helpDialog.addEventListener('click', e => { if (e.target === helpDialog) helpDialog.close(); });
+    helpDialog.addEventListener('click', e => {
+      const r = helpDialog.getBoundingClientRect();
+      const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      if (outside) helpDialog.close();
+    });
 
     window.addEventListener('message', e => {
       if (e.origin === location.origin && e.data && e.data.type === 'rr-scores') refreshScores();
     });
     window.addEventListener('focus', refreshScores);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshScores(); });
-    setInterval(() => { if (!document.hidden) refreshScores(); }, 2500);
 
     function toggleFullscreen() {
       const el = document.documentElement;
@@ -489,7 +495,13 @@
     document.addEventListener('keydown', onShortcut);
     window.addEventListener('popstate', e => {
       const slug = (e.state && e.state.slug) || new URLSearchParams(location.search).get('peli');
-      if (slug && GAMES.some(g => g.slug === slug) && slug !== current) loadGame(slug, false);
+      if (slug && GAMES.some(g => g.slug === slug)) {
+        if (slug !== current) loadGame(slug, false);
+        return;
+      }
+      const fallback = GAMES[Math.floor(Math.random() * GAMES.length)];
+      history.replaceState({ slug: fallback.slug }, '', '?peli=' + fallback.slug);
+      if (fallback.slug !== current) loadGame(fallback.slug, false);
     });
 
     document.getElementById('helpGames').innerHTML = GAMES.map((g, i) =>
@@ -516,7 +528,22 @@
     buildMenu();
     const wanted = new URLSearchParams(location.search).get('peli');
     if (wanted && GAMES.some(g => g.slug === wanted)) loadGame(wanted, false);
-    else randomGame();
+    else {
+      const first = GAMES[Math.floor(Math.random() * GAMES.length)];
+      /* first visit: replace instead of push so the browser Back button leaves the site */
+      frame.src = 'games/' + first.slug + '/index.html';
+      current = first.slug;
+      loadStart = Date.now();
+      loaderElText.textContent = first.name.toUpperCase() + ' LADATAAN…';
+      frame.title = first.name + ' — peli';
+      titleEl.textContent = first.name.toUpperCase();
+      menuEl.querySelectorAll('.menu-btn').forEach(a => {
+        if (a.dataset.slug === first.slug) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+      document.title = first.name + ' — ROTTA.RODEO';
+      history.replaceState({ slug: first.slug }, '', '?peli=' + first.slug);
+    }
   </script>
 </body>
 </html>

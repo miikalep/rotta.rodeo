@@ -2,7 +2,7 @@
 <html lang="fi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ROTAN KYMMENEN — ROTTA.RODEO</title>
   <style>
     
@@ -342,14 +342,16 @@
 
     canvas.addEventListener('mousedown', (e) => {
       const rect = canvas.getBoundingClientRect();
-      handleClick(e.clientX - rect.left, e.clientY - rect.top);
+      const _sx = canvas.width / rect.width, _sy = canvas.height / rect.height;
+      handleClick((e.clientX - rect.left) * _sx, (e.clientY - rect.top) * _sy);
     });
 
     canvas.addEventListener('touchstart', (e) => {
       e.preventDefault();
       const rect = canvas.getBoundingClientRect();
       const touch = e.touches[0];
-      handleClick(touch.clientX - rect.left, touch.clientY - rect.top);
+      const _sx = canvas.width / rect.width, _sy = canvas.height / rect.height;
+      handleClick((touch.clientX - rect.left) * _sx, (touch.clientY - rect.top) * _sy);
     }, { passive: false });
 
     function gameLoop(timestamp) {
