@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ROTTA.RODEO — rottateemaiset minipelit</title>
-  <meta name="description" content="Seitsemän pientä rottapeliä selaimessa — Häntärotta, Juustokiire, Juustonvartija, Rotan Kymppi, Rotan Loikka, Varastorotta ja Yörotta. Ei asennuksia, ei mainoksia.">
+  <meta name="description" content="Seitsemän pientä rottapeliä selaimessa: Häntärotta, Juustokiire, Vartija, Kymppi, Loikka, Varastorotta ja Yörotta. Ei mainoksia.">
   <meta name="theme-color" content="#0a0a0a">
+  <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://rotta.rodeo/">
 
   <meta property="og:site_name" content="ROTTA.RODEO">
@@ -16,6 +17,7 @@
   <meta property="og:image" content="https://rotta.rodeo/assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ROTTA.RODEO — seitsemän rottapeliä selaimessa">
   <meta property="og:locale" content="fi_FI">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ROTTA.RODEO — rottateemaiset minipelit">
@@ -23,10 +25,8 @@
   <meta name="twitter:image" content="https://rotta.rodeo/assets/og.png">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/assets/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preload" href="/assets/vt323-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <script type="application/ld+json">
   {
@@ -40,43 +40,51 @@
   </script>
 
   <style>
+    @font-face {
+      font-family: 'VT323';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('/assets/vt323-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'VT323';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('/assets/vt323-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+
     :root {
       --bg: #0a0a0a;
       --panel: #111214;
       --panel-2: #191b1f;
       --line: #2c2f36;
       --ink: #e8e8e8;
-      --dim: #9a9a9a;
+      --dim: #a8a8a8;
       --gold: #ffcc00;
       --header-h: 76px;
-      --nav-h: 84px;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; touch-action: manipulation; }
-
     html { -webkit-text-size-adjust: 100%; }
 
     body {
-      background:
-        radial-gradient(1200px 600px at 50% -10%, rgba(255, 204, 0, .07), transparent 70%),
-        var(--bg);
+      background: radial-gradient(1200px 600px at 50% -10%, rgba(255, 204, 0, .07), transparent 70%), var(--bg);
       color: var(--ink);
       font-family: 'VT323', ui-monospace, monospace;
-      min-height: 100vh;
-      min-height: 100dvh;
+      height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
     .skip {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: var(--gold);
-      color: #000;
-      padding: 8px 14px;
-      z-index: 50;
+      position: absolute; left: -9999px; top: 0;
+      background: var(--gold); color: #000; padding: 8px 14px; z-index: 50;
     }
     .skip:focus { left: 8px; top: 8px; }
 
@@ -104,116 +112,87 @@
     }
 
     .subtitle {
-      font-size: 1.05rem;
-      color: var(--dim);
-      letter-spacing: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 1.05rem; color: var(--dim); letter-spacing: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .icon-btn {
-      background: var(--panel-2);
-      color: var(--dim);
-      border: 2px solid var(--line);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 1rem;
-      letter-spacing: 1px;
-      padding: 7px 11px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+      background: var(--panel-2); color: var(--dim);
+      border: 2px solid var(--line); border-radius: 8px;
+      font-family: inherit; font-size: 1rem; letter-spacing: 1px;
+      min-height: 44px; min-width: 44px;
+      padding: 7px 11px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       transition: border-color .15s, color .15s, background .15s;
     }
     .icon-btn:hover, .icon-btn:focus-visible { border-color: var(--gold); color: var(--gold); background: #22242a; }
-    .icon-btn .k { font-size: .85rem; opacity: .55; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+    .icon-btn:focus-visible, .menu-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .icon-btn .k { font-size: .85rem; opacity: .7; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
 
-    main { position: relative; flex: 1; min-height: 0; display: flex; }
+    main { position: relative; flex: 1; min-height: 0; }
 
     #gameFrame {
-      border: none;
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
+      border: none;
       background: var(--bg);
       display: block;
     }
 
     #loader {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      background: var(--bg);
-      color: var(--dim);
-      font-size: 1.2rem;
-      letter-spacing: 2px;
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; background: var(--bg); color: var(--dim);
+      font-size: 1.2rem; letter-spacing: 2px;
       z-index: 5;
-      transition: opacity .25s;
+      opacity: 1;
+      transition: opacity .3s ease;
+      pointer-events: none;
     }
-    #loader[hidden] { display: none; }
+    #loader.is-hidden { opacity: 0; visibility: hidden; }
     .spinner {
       width: 42px; height: 42px;
-      border: 3px solid var(--line);
-      border-top-color: var(--gold);
-      border-radius: 50%;
-      animation: spin .8s linear infinite;
+      border: 3px solid var(--line); border-top-color: var(--gold);
+      border-radius: 50%; animation: spin .8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     nav {
-      height: var(--nav-h);
       flex-shrink: 0;
       background: #0e0f11;
       border-top: 2px solid var(--line);
-      display: flex;
-      align-items: stretch;
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     }
 
     .game-menu {
       display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(84px, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 6px;
       width: 100%;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scrollbar-width: none;
-      scroll-snap-type: x proximity;
     }
-    .game-menu::-webkit-scrollbar { display: none; }
 
     .menu-btn {
-      scroll-snap-align: center;
       background: var(--panel);
       border: 2px solid var(--line);
       color: var(--dim);
       padding: 6px 4px;
       font-family: inherit;
-      font-size: .95rem;
-      letter-spacing: .5px;
+      font-size: .95rem; letter-spacing: .5px;
       border-radius: 8px;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; min-height: 56px;
       white-space: nowrap;
+      text-decoration: none;
       transition: border-color .15s, color .15s, background .15s, transform .1s;
-      position: relative;
     }
     .menu-btn:hover { border-color: #6a6f7a; color: var(--ink); background: var(--panel-2); }
     .menu-btn:active { transform: translateY(1px); }
-    .menu-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-    .menu-btn[aria-pressed="true"] {
+    .menu-btn[aria-current="page"] {
       border-color: var(--gold);
       background: linear-gradient(#2a2410, #1b1808);
       color: var(--gold);
@@ -221,45 +200,49 @@
     }
     .menu-icon { font-size: 1.35rem; line-height: 1; }
     .menu-label { font-size: .95rem; }
-    .menu-best {
-      font-size: .8rem;
-      opacity: .55;
-      letter-spacing: 0;
-      min-height: .95em;
-    }
-    .menu-btn[aria-pressed="true"] .menu-best { opacity: .85; }
+    .menu-best { font-size: .8rem; color: var(--dim); letter-spacing: 0; min-height: 1em; }
+    .menu-btn[aria-current="page"] .menu-best { color: #d8b64a; }
 
     dialog {
-      border: 2px solid var(--gold);
-      border-radius: 10px;
-      background: #0d0e10;
-      color: var(--ink);
-      font-family: inherit;
-      max-width: min(560px, 92vw);
-      width: 100%;
-      padding: 22px 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, .7);
+      margin: auto;
+      border: 2px solid var(--gold); border-radius: 10px;
+      background: #0d0e10; color: var(--ink);
+      font-family: inherit; width: min(560px, 92vw); max-height: 90dvh; overflow: auto;
+      padding: 22px 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, .7);
     }
     dialog::backdrop { background: rgba(0, 0, 0, .72); backdrop-filter: blur(2px); }
     dialog h2 { color: var(--gold); letter-spacing: 3px; font-size: 1.5rem; margin-bottom: 12px; }
     dialog h3 { color: var(--dim); font-size: 1.05rem; letter-spacing: 2px; margin: 14px 0 6px; text-transform: uppercase; }
     dialog ul { list-style: none; display: grid; gap: 6px; font-size: 1.1rem; }
-    dialog li { display: flex; justify-content: space-between; gap: 18px; color: var(--ink); }
+    dialog li { display: flex; justify-content: space-between; gap: 18px; }
     dialog li span:last-child { color: var(--dim); text-align: right; }
     dialog .close-row { display: flex; justify-content: flex-end; margin-top: 18px; }
 
-    @media (max-width: 640px) {
-      :root { --header-h: 60px; --nav-h: 76px; }
+    .noscript { margin: auto; padding: 24px; text-align: center; color: var(--ink); font-size: 1.2rem; }
+    .noscript a { color: var(--gold); }
+
+    @media (max-width: 700px) {
+      :root { --header-h: 60px; }
       header { padding: 0 10px; gap: 8px; }
       header h1 { letter-spacing: 3px; }
       .subtitle { display: none; }
       .icon-btn { padding: 6px 9px; font-size: .95rem; }
-      .icon-btn .k { display: none; }
-      .icon-btn .label { display: none; }
-      .game-menu { grid-auto-columns: minmax(72px, 1fr); gap: 5px; }
+      .icon-btn .k, .icon-btn .label { display: none; }
+      .game-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+      .menu-btn { min-height: 50px; }
       .menu-label { font-size: .85rem; }
     }
-
+    @media (max-width: 340px) {
+      .game-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .menu-best { font-size: .75rem; }
+    }
+    @media (max-height: 560px) {
+      :root { --header-h: 46px; }
+      .subtitle { display: none; }
+      .menu-btn { min-height: 40px; padding: 3px 4px; }
+      .menu-icon { font-size: 1.05rem; }
+      .menu-best { display: none; }
+    }
     @media (prefers-reduced-motion: reduce) {
       * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
     }
@@ -274,25 +257,40 @@
       <div class="subtitle" id="game-title">—</div>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" id="randomBtn" type="button" title="Satunnainen peli (R)">
-        <span aria-hidden="true">🎲</span><span class="label">SATUNNAINEN</span><span class="k">R</span>
+      <button class="icon-btn" id="randomBtn" type="button" title="Satunnainen peli (R)" aria-label="Satunnainen peli">
+        <span aria-hidden="true">🎲</span><span class="label">SATUNNAINEN</span><span class="k" aria-hidden="true">R</span>
       </button>
-      <button class="icon-btn" id="fullBtn" type="button" title="Koko ruutu (F)">
-        <span aria-hidden="true">⛶</span><span class="label">RUUTU</span><span class="k">F</span>
+      <button class="icon-btn" id="fullBtn" type="button" title="Koko ruutu (F)" aria-label="Koko ruutu">
+        <span aria-hidden="true">⛶</span><span class="label">RUUTU</span><span class="k" aria-hidden="true">F</span>
       </button>
-      <button class="icon-btn" id="helpBtn" type="button" title="Ohjeet (?)" aria-haspopup="dialog">
-        <span aria-hidden="true">?</span><span class="k">?</span>
+      <button class="icon-btn" id="helpBtn" type="button" title="Ohjeet (?)" aria-label="Ohjeet" aria-haspopup="dialog">
+        <span aria-hidden="true">?</span>
       </button>
     </div>
   </header>
 
   <main>
+    <iframe id="gameFrame" title="Peli" allow="gamepad; fullscreen" allowfullscreen></iframe>
     <div id="loader" role="status" aria-live="polite">
       <div class="spinner" aria-hidden="true"></div>
       <div id="loaderText">LADATAAN…</div>
     </div>
-    <iframe id="gameFrame" title="Peli" allow="gamepad; fullscreen" scrolling="no"></iframe>
   </main>
+
+  <noscript>
+    <div class="noscript">
+      <p>Pelaaminen vaatii JavaScriptin. Pelit voi avata suoraan:</p>
+      <p style="margin-top:10px">
+        <a href="/games/matopeli/">Häntärotta</a> ·
+        <a href="/games/juustokiire/">Juustokiire</a> ·
+        <a href="/games/juustonvartija/">Vartija</a> ·
+        <a href="/games/rotankymmenen/">Kymppi</a> ·
+        <a href="/games/rotanloikka/">Loikka</a> ·
+        <a href="/games/varastorotta/">Varastorotta</a> ·
+        <a href="/games/yorotta/">Yörotta</a>
+      </p>
+    </div>
+  </noscript>
 
   <nav aria-label="Pelivalikko">
     <div class="game-menu" id="menu"></div>
@@ -316,24 +314,24 @@
 
   <script>
     const GAMES = [
-      { slug: 'matopeli',       name: 'Häntärotta', icon: '🐍', desc: 'Syö, kasva, älä pure itseäsi.' },
-      { slug: 'juustokiire',    name: 'Juustokiire', icon: '🧀', desc: 'Kerää juusto ennen kuin aika loppuu.' },
-      { slug: 'juustonvartija', name: 'Vartija', icon: '🛡️', desc: 'Suojaa juustoa tunkeilijoilta.' },
-      { slug: 'rotankymmenen',  name: 'Kymppi', icon: '🎯', desc: 'Tähtää kymppiin.' },
-      { slug: 'rotanloikka',    name: 'Loikka', icon: '🦅', desc: 'Hyppää esteiden yli.' },
+      { slug: 'matopeli',       name: 'Häntärotta',   icon: '🐍', desc: 'Syö, kasva, älä pure itseäsi.' },
+      { slug: 'juustokiire',    name: 'Juustokiire',  icon: '🧀', desc: 'Kerää juustot ennen kuin aika loppuu.' },
+      { slug: 'juustonvartija', name: 'Vartija',      icon: '🛡️', desc: 'Suojaa juustoa tunkeilijoilta.' },
+      { slug: 'rotankymmenen',  name: 'Kymppi',       icon: '🎯', desc: 'Tähtää ja kerää pisteet.' },
+      { slug: 'rotanloikka',    name: 'Loikka',       icon: '🦅', desc: 'Hyppää esteiden yli.' },
       { slug: 'varastorotta',   name: 'Varastorotta', icon: '🏠', desc: 'Pysy poissa valokeilasta.' },
-      { slug: 'yorotta',        name: 'Yörotta', icon: '🌙', desc: 'Rauhallinen mietiskelypeli.' }
+      { slug: 'yorotta',        name: 'Yörotta',      icon: '🌙', desc: 'Rauhallinen mietiskelypeli.' }
     ];
 
     const KEY = slug => slug === 'yorotta' ? 'yorotta-best' : 'rottarodeo_highscore_' + slug;
-
     const frame = document.getElementById('gameFrame');
     const loader = document.getElementById('loader');
-    const loaderText = document.getElementById('loaderText');
+    const loaderElText = document.getElementById('loaderText');
     const titleEl = document.getElementById('game-title');
     const menuEl = document.getElementById('menu');
     const helpDialog = document.getElementById('helpDialog');
     let current = null;
+    let loadStart = 0;
 
     function bestOf(slug) {
       try { return parseInt(localStorage.getItem(KEY(slug)), 10) || 0; }
@@ -343,44 +341,55 @@
     function buildMenu() {
       menuEl.innerHTML = '';
       GAMES.forEach((g, i) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'menu-btn';
-        b.dataset.slug = g.slug;
-        b.setAttribute('aria-pressed', 'false');
-        b.title = g.name + ' (' + (i + 1) + ') — ' + g.desc;
-        b.innerHTML =
+        const a = document.createElement('a');
+        a.className = 'menu-btn';
+        a.href = '?peli=' + g.slug;
+        a.dataset.slug = g.slug;
+        a.title = g.name + ' (' + (i + 1) + ') — ' + g.desc;
+        a.innerHTML =
           '<span class="menu-icon" aria-hidden="true">' + g.icon + '</span>' +
           '<span class="menu-label">' + g.name + '</span>' +
           '<span class="menu-best" data-best></span>';
-        b.addEventListener('click', () => loadGame(g.slug));
-        menuEl.appendChild(b);
+        a.addEventListener('click', e => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+          e.preventDefault();
+          if (g.slug !== current) {
+            history.pushState({ slug: g.slug }, '', '?peli=' + g.slug);
+            loadGame(g.slug, false);
+          }
+        });
+        menuEl.appendChild(a);
       });
       refreshScores();
     }
 
     function refreshScores() {
-      menuEl.querySelectorAll('.menu-btn').forEach(btn => {
-        const best = bestOf(btn.dataset.slug);
-        btn.querySelector('[data-best]').textContent = best > 0 ? '★ ' + best : '';
+      menuEl.querySelectorAll('.menu-btn').forEach(el => {
+        const best = bestOf(el.dataset.slug);
+        el.querySelector('[data-best]').textContent = best > 0 ? '★ ' + best : '';
       });
     }
 
-    function loadGame(slug, push) {
+    function loadGame(slug, updateUrl) {
       const game = GAMES.find(g => g.slug === slug) || GAMES[0];
       current = game.slug;
-      loaderText.textContent = game.name.toUpperCase() + ' LADATAAN…';
-      loader.hidden = false;
+      loadStart = Date.now();
+      loaderElText.textContent = game.name.toUpperCase() + ' LADATAAN…';
       frame.src = 'games/' + game.slug + '/index.html';
-      frame.title = game.name;
+      frame.title = game.name + ' — peli';
       titleEl.textContent = game.name.toUpperCase();
-      menuEl.querySelectorAll('.menu-btn').forEach(b => {
-        const on = b.dataset.slug === game.slug;
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        if (on && b.scrollIntoViewIfNeeded) b.scrollIntoViewIfNeeded({ block: 'nearest', inline: 'center' });
+      menuEl.querySelectorAll('.menu-btn').forEach(a => {
+        if (a.dataset.slug === game.slug) {
+          a.setAttribute('aria-current', 'page');
+          a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        } else {
+          a.removeAttribute('aria-current');
+        }
       });
-      if (push !== false) history.replaceState(null, '', '?peli=' + game.slug);
+      if (updateUrl !== false) history.pushState({ slug: game.slug }, '', '?peli=' + game.slug);
       document.title = game.name + ' — ROTTA.RODEO';
+      loader.classList.remove('is-hidden');
+      refreshScores();
     }
 
     function randomGame() {
@@ -388,8 +397,24 @@
       loadGame(pool[Math.floor(Math.random() * pool.length)].slug);
     }
 
+    function hideLoader() {
+      const wait = Math.max(0, 280 - (Date.now() - loadStart));
+      setTimeout(() => loader.classList.add('is-hidden'), wait);
+    }
+
+    function bindFrameKeys() {
+      try {
+        const doc = frame.contentDocument;
+        if (doc && !doc.__rrKeys) {
+          doc.__rrKeys = true;
+          doc.addEventListener('keydown', onShortcut);
+        }
+      } catch (e) { /* cross-origin fallback: parent-level keys still work */ }
+    }
+
     frame.addEventListener('load', () => {
-      loader.hidden = true;
+      hideLoader();
+      bindFrameKeys();
       refreshScores();
     });
 
@@ -400,9 +425,11 @@
       document.getElementById('closeHelp').focus();
     });
     document.getElementById('closeHelp').addEventListener('click', () => helpDialog.close());
+    helpDialog.addEventListener('click', e => { if (e.target === helpDialog) helpDialog.close(); });
 
     window.addEventListener('focus', refreshScores);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshScores(); });
+    setInterval(() => { if (!document.hidden) refreshScores(); }, 2500);
 
     function toggleFullscreen() {
       const el = document.documentElement;
@@ -410,17 +437,27 @@
       else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
     }
 
-    document.addEventListener('keydown', e => {
+    function onShortcut(e) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      const tag = (e.target && e.target.tagName || '').toUpperCase();
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+      if (helpDialog.open) {
+        if (e.key === 'Escape') helpDialog.close();
+        return;
+      }
       const k = e.key.toLowerCase();
       if (/^[1-9]$/.test(k)) {
         const g = GAMES[parseInt(k, 10) - 1];
-        if (g) { e.preventDefault(); loadGame(g.slug); }
+        if (g && g.slug !== current) { e.preventDefault(); loadGame(g.slug); }
       } else if (k === 'r') { e.preventDefault(); randomGame(); }
       else if (k === 'f') { e.preventDefault(); toggleFullscreen(); }
-      else if (k === '?') { e.preventDefault(); helpDialog.showModal(); }
-      else if (k === 'escape') { if (helpDialog.open) helpDialog.close(); }
+      else if (k === '?') { e.preventDefault(); helpDialog.showModal(); document.getElementById('closeHelp').focus(); }
+    }
+
+    document.addEventListener('keydown', onShortcut);
+    window.addEventListener('popstate', e => {
+      const slug = (e.state && e.state.slug) || new URLSearchParams(location.search).get('peli');
+      if (slug && GAMES.some(g => g.slug === slug) && slug !== current) loadGame(slug, false);
     });
 
     document.getElementById('helpGames').innerHTML = GAMES.map((g, i) =>

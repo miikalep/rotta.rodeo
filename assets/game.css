@@ -1,0 +1,62 @@
+/* ROTTA.RODEO — shared game frame styles (loaded by every game page) */
+
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/vt323-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+                 U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+                 U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/vt323-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+                 U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+                 U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Games are shown inside the shell iframe, so the usable height is the iframe's,
+   not the browser window's. Keep content reachable in short/landscape frames. */
+html, body { height: 100%; }
+body { overflow-y: auto; overflow-x: hidden; }
+
+/* Canvases are authored at 320x320 (or full-window for Yörotta). Never let them
+   overflow the frame; shrink to fit either axis and keep the aspect ratio. */
+#gameCanvas {
+  max-width: min(100%, 92vw);
+  max-height: calc(100dvh - 170px);
+  width: auto;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+h1 { font-size: clamp(1.25rem, 4.6vh, 2.5rem); margin-bottom: 8px; }
+
+/* Compact mode: short desktop windows and phone landscape. */
+@media (max-height: 600px) {
+  body { padding: 6px; }
+  h1 { font-size: 1.1rem; margin-bottom: 2px; }
+  .score { font-size: 1rem; margin-bottom: 4px; }
+  #gameCanvas { max-height: calc(100dvh - 110px); }
+}
+
+@media (max-height: 430px) {
+  h1 { display: none; }
+  body { padding: 2px; gap: 0; }
+  .score { display: none; }
+  #gameCanvas { max-height: calc(100dvh - 64px); }
+  .controls { margin-top: 2px; }
+  .screen { padding: 10px 14px; max-height: calc(100dvh - 8px); overflow: auto; }
+  .screen h2 { font-size: 1.1rem; margin-bottom: 4px; }
+  .screen p, .screen button { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
+}

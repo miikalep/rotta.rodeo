@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>probe</title>
+<style>html,body{margin:0}iframe{border:0;display:block}pre{font:12px monospace;white-space:pre-wrap}</style>
+</head><body>
+<iframe id="f"></iframe>
+<pre id="out">pending</pre>
+<script>
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 1440), H = +(q.get('h') || 900);
+const game = q.get('game') || 'rotanloikka';
+const f = document.getElementById('f');
+f.style.width = W + 'px';
+f.style.height = H + 'px';
+f.src = '/?peli=' + game;
+function rect(el){ const r = el.getBoundingClientRect(); return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)}; }
+f.addEventListener('load', () => setTimeout(() => {
+  const res = {viewport: W + 'x' + H, game};
+  try {
+    const d = f.contentDocument, w = f.contentWindow;
+    const gf = d.getElementById('gameFrame');
+    res.shellFrameH = gf.clientHeight;
+    res.shellMainH = Math.round(d.querySelector('main').getBoundingClientRect().height);
+    res.navH = Math.round(d.querySelector('nav').getBoundingClientRect().height);
+    res.menuButtons = d.querySelectorAll('.menu-btn').length;
+    res.menuOverflow = (() => { const m = d.getElementById('menu'); return m.scrollWidth > m.clientWidth + 1; })();
+    res.menuRows = new Set([...d.querySelectorAll('.menu-btn')].map(b => Math.round(b.getBoundingClientRect().top))).size;
+    res.hScroll = d.documentElement.scrollWidth > W + 1;
+    // start button inside game
+    const gd = gf.contentDocument;
+    const btns = [...gd.querySelectorAll('button')];
+    const start = btns.find(b => /ALOITA|ALOITA|PELAA|START/i.test(b.textContent)) || btns[0];
+    if (start) {
+      const r = start.getBoundingClientRect();
+      res.startBtn = {text: start.textContent.trim().slice(0,20), y: Math.round(r.y), h: Math.round(r.height), visible: r.top >= 0 && r.bottom <= gf.clientHeight};
+      const cx = Math.round(r.x + r.width/2), cy = Math.round(r.y + r.height/2);
+      res.startClickable = gd.elementFromPoint(cx, cy) === start || start.contains(gd.elementFromPoint(cx, cy));
+    }
+    const canvas = gd.getElementById('gameCanvas');
+    if (canvas) { const c = rect(canvas); res.canvas = {w: c.w, h: c.h, bottom: c.y + c.h, frameH: gf.clientHeight, fits: c.y >= 0 && (c.y + c.h) <= gf.clientHeight}; }
+    res.docScrollH = gd.documentElement.scrollHeight;
+    res.docClientH = gd.documentElement.clientHeight;
+    res.gameHScroll = gd.documentElement.scrollWidth > gd.documentElement.clientWidth + 1;
+    res.helpDialog = (() => {
+      const btn = d.getElementById('helpBtn');
+      d.getElementById('helpDialog').showModal();
+      const r = d.getElementById('helpDialog').getBoundingClientRect();
+      const centered = Math.abs((r.x + r.width/2) - W/2) < 3 && Math.abs((r.y + r.height/2) - H/2) < 3;
+      d.getElementById('helpDialog').close();
+      return {x: Math.round(r.x), y: Math.round(r.y), centered};
+    })();
+  } catch (e) { res.error = String(e); }
+  document.getElementById('out').textContent = JSON.stringify(res, null, 1);
+}, 900));
+</script>
+</body></html>
