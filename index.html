@@ -26,6 +26,7 @@
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="preload" href="/assets/vt323-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <script type="application/ld+json">
@@ -217,6 +218,8 @@
     dialog li { display: flex; justify-content: space-between; gap: 18px; }
     dialog li span:last-child { color: var(--dim); text-align: right; }
     dialog .close-row { display: flex; justify-content: flex-end; margin-top: 18px; }
+    dialog .about { font-size: 1.05rem; color: var(--dim); line-height: 1.35; }
+    dialog .about a { color: var(--gold); }
 
     .noscript { margin: auto; padding: 24px; text-align: center; color: var(--ink); font-size: 1.2rem; }
     .noscript a { color: var(--gold); }
@@ -307,6 +310,8 @@
     </ul>
     <h3>Pelit</h3>
     <ul id="helpGames"></ul>
+    <h3>Tietoa</h3>
+    <p class="about">Seitsemän pientä rottapeliä, ei mainoksia eikä seurantaa. Ennätykset tallentuvat vain tähän selaimeen. Pelit toimivat myös suoraan osoitteesta <a href="/games/yorotta/">/games/&lt;peli&gt;/</a>.</p>
     <div class="close-row">
       <button class="icon-btn" id="closeHelp" type="button">SULJE</button>
     </div>
@@ -427,6 +432,9 @@
     document.getElementById('closeHelp').addEventListener('click', () => helpDialog.close());
     helpDialog.addEventListener('click', e => { if (e.target === helpDialog) helpDialog.close(); });
 
+    window.addEventListener('message', e => {
+      if (e.origin === location.origin && e.data && e.data.type === 'rr-scores') refreshScores();
+    });
     window.addEventListener('focus', refreshScores);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshScores(); });
     setInterval(() => { if (!document.hidden) refreshScores(); }, 2500);

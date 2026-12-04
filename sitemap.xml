@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://rotta.rodeo/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://rotta.rodeo/games/matopeli/</loc><priority>0.8</priority></url>
-  <url><loc>https://rotta.rodeo/games/juustokiire/</loc><priority>0.8</priority></url>
-  <url><loc>https://rotta.rodeo/games/juustonvartija/</loc><priority>0.8</priority></url>
-  <url><loc>https://rotta.rodeo/games/rotankymmenen/</loc><priority>0.8</priority></url>
-  <url><loc>https://rotta.rodeo/games/rotanloikka/</loc><priority>0.8</priority></url>
-  <url><loc>https://rotta.rodeo/games/varastorotta/</loc><priority>0.8</priority></url>
-  <url><loc>https://rotta.rodeo/games/yorotta/</loc><priority>0.8</priority></url>
+  <url>
+    <loc>https://rotta.rodeo/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
 </urlset>
