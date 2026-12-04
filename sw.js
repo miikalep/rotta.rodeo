@@ -2,7 +2,7 @@
    Cache version is bumped manually on releases; old caches are dropped on activate.
    Strategy: navigations network-first (a new deploy is visible on the FIRST load),
    static assets cache-first (fast, and offline play works). */
-const CACHE = 'rr-v7';
+const CACHE = 'rr-v8';
 const ASSETS = [
   '/',
   '/index.html',

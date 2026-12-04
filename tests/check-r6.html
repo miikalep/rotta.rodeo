@@ -1,44 +1,49 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>rr checks</title></head>
 <body><pre id="out">running</pre>
-<iframe id="f" style="width:900px;height:600px;border:0"></iframe>
+<iframe id="f" style="width:900px;height:640px;border:0"></iframe>
 <script>
-const out = [];
-function log(name, value) { out.push(name + ': ' + JSON.stringify(value)); document.getElementById('out').textContent = out.join('\n'); }
 const f = document.getElementById('f');
-const results = {};
-function load(url) { return new Promise(r => { f.onload = () => setTimeout(r, 400); f.src = url; }); }
+const GAMES = ['matopeli','juustokiire','juustonvartija','rotankymmenen','rotanloikka','varastorotta','yorotta'];
+const R = {};
+function load(url) { return new Promise(r => { f.onload = () => setTimeout(r, 500); f.src = url; }); }
+
+function tapCenter(doc, win) {
+  const c = doc.getElementById('gameCanvas') || doc.getElementById('game');
+  const r = (c || doc.body).getBoundingClientRect();
+  const x = r.x + r.width / 2, y = r.y + r.height / 2;
+  const t = doc.elementFromPoint(x, y) || doc.body;
+  t.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y }));
+  return t.tagName + (t.id ? '#' + t.id : '') + (t.className ? '.' + String(t.className).split(' ')[0] : '');
+}
 
 (async () => {
-  // 1) shell hint toast must stay hidden after the auto-hide window
-  await load('/?peli=matopeli');
+  // 1) shell: hint gone after auto-hide, no horizontal scroll, overlay layout sane
+  await load('/');
   await new Promise(r => setTimeout(r, 10000));
-  const d = f.contentDocument, w = f.contentWindow;
-  const h = d.getElementById('hint');
-  results.hintHiddenAttr = h.hidden;
-  results.hintDisplay = w.getComputedStyle(h).display;
-  results.hintHeight = Math.round(h.getBoundingClientRect().height);
-  results.hintHiddenByDefaultAfter10s = h.hidden === true && w.getComputedStyle(h).display === 'none';
+  const d = f.contentDocument, w = f.contentWindow, h = d.getElementById('hint');
+  R.hintHidden = h.hidden && w.getComputedStyle(h).display === 'none' && Math.round(h.getBoundingClientRect().height) === 0;
+  R.docScrollH = d.documentElement.scrollHeight;
+  R.frameH = Math.round(f.getBoundingClientRect().height);
 
-  // 2) tap on the start overlay must start juustonvartija
-  await load('/games/juustonvartija/index.html');
-  const g = f.contentDocument;
-  results.jvBefore = g.getElementById('startScreen').className;
-  const scr = g.getElementById('startScreen').getBoundingClientRect();
-  const ev = new f.contentWindow.PointerEvent('pointerdown', {bubbles: true, clientX: scr.x + scr.width / 2, clientY: scr.y + scr.height / 2});
-  (scr.x ? g.elementFromPoint(scr.x + scr.width / 2, scr.y + scr.height / 2) : g.getElementById('startScreen')).dispatchEvent(ev);
-  await new Promise(r => setTimeout(r, 400));
-  results.jvAfter = g.getElementById('startScreen').className;
-  results.jvTapStarts = /hidden/.test(results.jvAfter);
+  // 2) tap-to-start in every game
+  for (const g of GAMES) {
+    await load('/games/' + g + '/index.html');
+    const gd = f.contentDocument, gw = f.contentWindow;
+    const hit = tapCenter(gd, gw);
+    await new Promise(r => setTimeout(r, 500));
+    const stillStart = Array.from(gd.querySelectorAll('#startScreen,.screen')).some(el =>
+      !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none' &&
+      el.getBoundingClientRect().height > 40 && !!el.querySelector('button'));
+    R['tap_' + g] = { hit, startStillVisible: stillStart };
+  }
 
-  // 3) space on a focused button must still activate it
-  await load('/games/matopeli/index.html');
-  const m = f.contentDocument;
-  const btn = Array.from(m.querySelectorAll('button')).find(b => /aloita/i.test(b.textContent));
-  results.hasStartBtn = !!btn;
+  // 3) direct visit: back link must not sit in the top-left HUD corner
+  await load('/games/yorotta/index.html');
+  const back = f.contentDocument.querySelector('.rr-back');
+  R.backLink = back ? getComputedStyle(back).bottom + ' / ' + getComputedStyle(back).top : 'missing';
 
-  log('results', results);
-  document.getElementById('out').textContent = JSON.stringify(results, null, 1);
+  document.getElementById('out').textContent = JSON.stringify(R, null, 1);
 })();
 </script>
 </body></html>

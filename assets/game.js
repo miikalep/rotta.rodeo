@@ -15,7 +15,7 @@
   function startButton() {
     var btns = Array.prototype.slice.call(document.querySelectorAll('button'));
     return btns.filter(function (b) {
-      return /^(aloita|pelaa|start|sulje ovi)$/i.test(b.textContent.trim()) && b.offsetParent !== null;
+      return /^(aloita|pelaa|start|sulje ovi)$/i.test(b.textContent.trim()) && (b.getClientRects().length > 0) && getComputedStyle(b).visibility !== 'hidden';
     })[0];
   }
 
@@ -66,7 +66,7 @@
     a.className = 'rr-back';
     a.href = '/';
     a.textContent = '← ROTTA.RODEO';
-    a.setAttribute('style', 'position:fixed;top:8px;left:8px;z-index:9999;font:16px/1 "VT323",monospace;' +
+    a.setAttribute('style', 'position:fixed;bottom:8px;left:8px;z-index:9999;font:16px/1 "VT323",monospace;' +
       'letter-spacing:1px;color:#ffcc00;text-decoration:none;background:#111214;border:2px solid #2c2f36;' +
       'border-radius:8px;padding:6px 10px;opacity:.85');
     a.addEventListener('mouseenter', function () { a.style.opacity = '1'; a.style.borderColor = '#ffcc00'; });
