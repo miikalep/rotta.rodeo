@@ -4,75 +4,55 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 — ROTTA.RODEO</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐀</text></svg>">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      background: #0a0a0a;
-      color: #e0e0e0;
+      background: radial-gradient(1000px 500px at 50% -5%, rgba(255,204,0,.08), transparent 70%), #0a0a0a;
+      color: #e8e8e8;
       font-family: 'VT323', monospace;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 28px 20px;
     }
-    h1 {
-      font-size: 4rem;
-      letter-spacing: 6px;
-      color: #ffcc00;
-      text-shadow: 0 0 10px #ffcc0066;
-      margin-bottom: 20px;
+    .rat { font-size: 5rem; line-height: 1; animation: float 2.4s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    h1 { font-size: 4.5rem; letter-spacing: 8px; color: #ffcc00; text-shadow: 0 0 18px rgba(255,204,0,.4); margin: 6px 0 4px; }
+    p { font-size: 1.5rem; color: #9a9a9a; line-height: 1.4; max-width: 34ch; }
+    .games { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 26px 0 22px; max-width: 720px; }
+    .games a {
+      border: 2px solid #2c2f36; background: #111214; color: #cfcfcf; text-decoration: none;
+      border-radius: 8px; padding: 8px 14px; font-size: 1.15rem; transition: border-color .15s, color .15s;
     }
-    .rat {
-      font-size: 6rem;
-      margin-bottom: 20px;
-      animation: float 2s ease-in-out infinite;
+    .games a:hover, .games a:focus-visible { border-color: #ffcc00; color: #ffcc00; }
+    .cta {
+      display: inline-block; background: #ffcc00; color: #0a0a0a; text-decoration: none;
+      padding: 12px 34px; font-size: 1.4rem; border-radius: 6px; letter-spacing: 1px;
     }
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-15px); }
-    }
-    p {
-      font-size: 1.5rem;
-      color: #888;
-      margin-bottom: 30px;
-      line-height: 1.4;
-    }
-    a {
-      display: inline-block;
-      background: #ffcc00;
-      color: #0a0a0a;
-      text-decoration: none;
-      padding: 15px 40px;
-      font-size: 1.5rem;
-      border-radius: 4px;
-      transition: background 0.2s;
-    }
-    a:hover {
-      background: #ffdd33;
-    }
-    .footer {
-      margin-top: 40px;
-      font-size: 1rem;
-      color: #444;
-    }
+    .cta:hover { background: #ffdd44; }
+    .footer { margin-top: 34px; font-size: 1rem; color: #555; letter-spacing: 2px; }
+    @media (prefers-reduced-motion: reduce) { .rat { animation: none; } }
   </style>
 </head>
 <body>
   <div class="rat">🐀</div>
   <h1>404</h1>
-  <p>Sivua ei löytynyt —<br>mutta rotat kyllä löytävät reitin.</p>
-  <a href="/">Takaisin ROTTA.RODEO:hon</a>
-  <div class="footer">rotta.rodeo</div>
+  <p>Sivua ei löytynyt — mutta rotat kyllä löytävät reitin.</p>
+  <div class="games">
+    <a href="/?peli=matopeli">🐍 Häntärotta</a>
+    <a href="/?peli=juustokiire">🧀 Juustokiire</a>
+    <a href="/?peli=juustonvartija">🛡️ Vartija</a>
+    <a href="/?peli=rotankymmenen">🎯 Kymppi</a>
+    <a href="/?peli=rotanloikka">🦅 Loikka</a>
+    <a href="/?peli=varastorotta">🏠 Varastorotta</a>
+    <a href="/?peli=yorotta">🌙 Yörotta</a>
+  </div>
+  <a class="cta" href="/">TAKAISIN ROTTA.RODEO:HON</a>
+  <div class="footer">ROTTA.RODEO</div>
 </body>
 </html>

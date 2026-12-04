@@ -2,183 +2,435 @@
 <html lang="fi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>ROTTA.RODEO</title>
-  <meta name="description" content="Rottateemaiset minipelit — häntärotta, juustokiire, varastorotta ja paljon muuta!">
-  <meta property="og:title" content="ROTTA.RODEO">
-  <meta property="og:description" content="Rottateemaiset minipelit — häntärotta, juustokiire, varastorotta ja paljon muuta!">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ROTTA.RODEO — rottateemaiset minipelit</title>
+  <meta name="description" content="Seitsemän pientä rottapeliä selaimessa — Häntärotta, Juustokiire, Juustonvartija, Rotan Kymppi, Rotan Loikka, Varastorotta ja Yörotta. Ei asennuksia, ei mainoksia.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="canonical" href="https://rotta.rodeo/">
+
+  <meta property="og:site_name" content="ROTTA.RODEO">
+  <meta property="og:title" content="ROTTA.RODEO — rottateemaiset minipelit">
+  <meta property="og:description" content="Seitsemän pientä rottapeliä selaimessa. Ei asennuksia, ei mainoksia.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://rotta.rodeo">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="ROTTA.RODEO">
-  <meta name="twitter:description" content="Rottateemaiset minipelit — häntärotta, juustokiire, varastorotta ja paljon muuta!">
+  <meta property="og:url" content="https://rotta.rodeo/">
+  <meta property="og:image" content="https://rotta.rodeo/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="fi_FI">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ROTTA.RODEO — rottateemaiset minipelit">
+  <meta name="twitter:description" content="Seitsemän pientä rottapeliä selaimessa. Ei asennuksia, ei mainoksia.">
+  <meta name="twitter:image" content="https://rotta.rodeo/assets/og.png">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐀</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "ROTTA.RODEO",
+    "url": "https://rotta.rodeo/",
+    "inLanguage": "fi",
+    "description": "Seitsemän rottateemaista minipeliä selaimessa."
+  }
+  </script>
+
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      touch-action: manipulation;
+    :root {
+      --bg: #0a0a0a;
+      --panel: #111214;
+      --panel-2: #191b1f;
+      --line: #2c2f36;
+      --ink: #e8e8e8;
+      --dim: #9a9a9a;
+      --gold: #ffcc00;
+      --header-h: 76px;
+      --nav-h: 84px;
     }
-    
+
+    * { margin: 0; padding: 0; box-sizing: border-box; touch-action: manipulation; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
     body {
-      background: #0a0a0a;
-      color: #e0e0e0;
-      font-family: 'VT323', monospace;
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(255, 204, 0, .07), transparent 70%),
+        var(--bg);
+      color: var(--ink);
+      font-family: 'VT323', ui-monospace, monospace;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    
+
+    .skip {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--gold);
+      color: #000;
+      padding: 8px 14px;
+      z-index: 50;
+    }
+    .skip:focus { left: 8px; top: 8px; }
+
     header {
-      text-align: center;
-      padding: 10px;
-      background: #111;
-      border-bottom: 2px solid #333;
-    }
-    
-    header h1 {
-      font-size: 2.2rem;
-      letter-spacing: 6px;
-      color: #ffcc00;
-      text-shadow: 0 0 10px #ffcc0066;
-    }
-    
-    #game-container {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      min-height: 0;
-    }
-    
-    #gameFrame {
-      flex: 1;
-      border: none;
-      width: 100%;
-      min-height: 200px;
-      max-height: calc(100vh - 200px);
-    }
-    
-    nav {
-      background: #111;
-      border-top: 2px solid #333;
-      padding: 12px 4px;
+      height: var(--header-h);
       flex-shrink: 0;
-    }
-    
-    .game-menu {
-      display: flex;
-      justify-content: center;
-      gap: 4px;
-    }
-    
-    .menu-btn {
-      background: #1a1a1a;
-      border: 2px solid #333;
-      color: #888;
-      padding: 5px 6px;
-      font-family: 'VT323', monospace;
-      font-size: 0.85rem;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
       display: flex;
       align-items: center;
-      gap: 3px;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      background: linear-gradient(#131417, #0e0f11);
+      border-bottom: 2px solid var(--line);
+    }
+
+    .brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+
+    header h1 {
+      font-family: 'VT323', monospace;
+      font-size: clamp(1.5rem, 4.6vw, 2.2rem);
+      letter-spacing: 5px;
+      color: var(--gold);
+      text-shadow: 0 0 14px rgba(255, 204, 0, .35);
       white-space: nowrap;
     }
-    
-    .menu-btn:hover {
-      border-color: #ffcc00;
-      color: #ffcc00;
-      background: #222;
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--dim);
+      letter-spacing: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    
-    .menu-btn.active {
-      border-color: #ffcc00;
-      background: #333;
-      color: #ffcc00;
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .icon-btn {
+      background: var(--panel-2);
+      color: var(--dim);
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      padding: 7px 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: border-color .15s, color .15s, background .15s;
     }
-    
-    .menu-icon {
-      font-size: 1.3rem;
+    .icon-btn:hover, .icon-btn:focus-visible { border-color: var(--gold); color: var(--gold); background: #22242a; }
+    .icon-btn .k { font-size: .85rem; opacity: .55; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+
+    main { position: relative; flex: 1; min-height: 0; display: flex; }
+
+    #gameFrame {
+      border: none;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      display: block;
+    }
+
+    #loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: var(--bg);
+      color: var(--dim);
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      z-index: 5;
+      transition: opacity .25s;
+    }
+    #loader[hidden] { display: none; }
+    .spinner {
+      width: 42px; height: 42px;
+      border: 3px solid var(--line);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    nav {
+      height: var(--nav-h);
+      flex-shrink: 0;
+      background: #0e0f11;
+      border-top: 2px solid var(--line);
+      display: flex;
+      align-items: stretch;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .game-menu {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(84px, 1fr);
+      gap: 6px;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      scroll-snap-type: x proximity;
+    }
+    .game-menu::-webkit-scrollbar { display: none; }
+
+    .menu-btn {
+      scroll-snap-align: center;
+      background: var(--panel);
+      border: 2px solid var(--line);
+      color: var(--dim);
+      padding: 6px 4px;
+      font-family: inherit;
+      font-size: .95rem;
+      letter-spacing: .5px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      white-space: nowrap;
+      transition: border-color .15s, color .15s, background .15s, transform .1s;
+      position: relative;
+    }
+    .menu-btn:hover { border-color: #6a6f7a; color: var(--ink); background: var(--panel-2); }
+    .menu-btn:active { transform: translateY(1px); }
+    .menu-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .menu-btn[aria-pressed="true"] {
+      border-color: var(--gold);
+      background: linear-gradient(#2a2410, #1b1808);
+      color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(255, 204, 0, .25) inset;
+    }
+    .menu-icon { font-size: 1.35rem; line-height: 1; }
+    .menu-label { font-size: .95rem; }
+    .menu-best {
+      font-size: .8rem;
+      opacity: .55;
+      letter-spacing: 0;
+      min-height: .95em;
+    }
+    .menu-btn[aria-pressed="true"] .menu-best { opacity: .85; }
+
+    dialog {
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      background: #0d0e10;
+      color: var(--ink);
+      font-family: inherit;
+      max-width: min(560px, 92vw);
+      width: 100%;
+      padding: 22px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .7);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, .72); backdrop-filter: blur(2px); }
+    dialog h2 { color: var(--gold); letter-spacing: 3px; font-size: 1.5rem; margin-bottom: 12px; }
+    dialog h3 { color: var(--dim); font-size: 1.05rem; letter-spacing: 2px; margin: 14px 0 6px; text-transform: uppercase; }
+    dialog ul { list-style: none; display: grid; gap: 6px; font-size: 1.1rem; }
+    dialog li { display: flex; justify-content: space-between; gap: 18px; color: var(--ink); }
+    dialog li span:last-child { color: var(--dim); text-align: right; }
+    dialog .close-row { display: flex; justify-content: flex-end; margin-top: 18px; }
+
+    @media (max-width: 640px) {
+      :root { --header-h: 60px; --nav-h: 76px; }
+      header { padding: 0 10px; gap: 8px; }
+      header h1 { letter-spacing: 3px; }
+      .subtitle { display: none; }
+      .icon-btn { padding: 6px 9px; font-size: .95rem; }
+      .icon-btn .k { display: none; }
+      .icon-btn .label { display: none; }
+      .game-menu { grid-auto-columns: minmax(72px, 1fr); gap: 5px; }
+      .menu-label { font-size: .85rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
     }
   </style>
 </head>
 <body>
+  <a class="skip" href="#gameFrame">Siirry peliin</a>
+
   <header>
-    <h1>ROTTA.RODEO</h1>
-    <div id="game-title" style="font-size: 1.2rem; color: #888; margin-top: 4px; letter-spacing: 2px;">—</div>
-  </header>
-  
-  <div id="game-container">
-    <iframe id="gameFrame" src="" scrolling="no" style="overflow:hidden;"></iframe>
-  </div>
-  
-  <nav>
-    <div class="game-menu">
-      <button class="menu-btn" data-game="matopeli"><span class="menu-icon">🐍</span><span>Häntärotta</span></button>
-      <button class="menu-btn" data-game="juustokiire"><span class="menu-icon">🧀</span><span>Juustokiire</span></button>
-      <button class="menu-btn" data-game="juustonvartija"><span class="menu-icon">🛡️</span><span>Vartija</span></button>
-      <button class="menu-btn" data-game="rotankymmenen"><span class="menu-icon">🎯</span><span>Kymppi</span></button>
-      <button class="menu-btn" data-game="rotanloikka"><span class="menu-icon">🦅</span><span>Loikka</span></button>
-      <button class="menu-btn" data-game="varastorotta"><span class="menu-icon">🏠</span><span>Varastorotta</span></button>
-      <button class="menu-btn" data-game="yorotta"><span class="menu-icon">🐀</span><span>Yörotta</span></button>
+    <div class="brand">
+      <h1>ROTTA.RODEO</h1>
+      <div class="subtitle" id="game-title">—</div>
     </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="randomBtn" type="button" title="Satunnainen peli (R)">
+        <span aria-hidden="true">🎲</span><span class="label">SATUNNAINEN</span><span class="k">R</span>
+      </button>
+      <button class="icon-btn" id="fullBtn" type="button" title="Koko ruutu (F)">
+        <span aria-hidden="true">⛶</span><span class="label">RUUTU</span><span class="k">F</span>
+      </button>
+      <button class="icon-btn" id="helpBtn" type="button" title="Ohjeet (?)" aria-haspopup="dialog">
+        <span aria-hidden="true">?</span><span class="k">?</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div id="loader" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <div id="loaderText">LADATAAN…</div>
+    </div>
+    <iframe id="gameFrame" title="Peli" allow="gamepad; fullscreen" scrolling="no"></iframe>
+  </main>
+
+  <nav aria-label="Pelivalikko">
+    <div class="game-menu" id="menu"></div>
   </nav>
 
-  <script>
-    const games = [
-      'games/matopeli/index.html',
-      'games/juustokiire/index.html',
-      'games/juustonvartija/index.html',
-      'games/rotankymmenen/index.html',
-      'games/rotanloikka/index.html',
-      'games/varastorotta/index.html',
-      'games/yorotta/index.html'
-    ];
-    
-    const frame = document.getElementById('gameFrame');
-    const buttons = document.querySelectorAll('.menu-btn');
-    
-    function loadGame(gamePath) {
-      frame.src = gamePath;
-      const gameName = gamePath.split('/')[1];
-      buttons.forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.game === gameName);
-      });
-      // Update game title in header
-      const titles = {
-        'matopeli': 'HÄNTÄROTTA',
-        'juustokiire': 'JUUSTOKIIRE',
-        'juustonvartija': 'JUUSTONVARTIJA',
-        'rotankymmenen': 'ROTAN KYMPPI',
-        'rotanloikka': 'ROTAN LOIKKA',
-        'varastorotta': 'VARASTOROTTA',
-        'yorotta': 'YÖROTTA'
-      };
-      document.getElementById('game-title').textContent = titles[gameName] || '';
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">MITEN PELATAAN</h2>
+    <ul>
+      <li><span>Vaihda peliä</span><span>1–7 tai napauta</span></li>
+      <li><span>Satunnainen peli</span><span>R</span></li>
+      <li><span>Koko ruutu</span><span>F</span></li>
+      <li><span>Ohjeet</span><span>?</span></li>
+      <li><span>Pelin ohjaus</span><span>nuolet / WASD / pyyhkäisy</span></li>
+    </ul>
+    <h3>Pelit</h3>
+    <ul id="helpGames"></ul>
+    <div class="close-row">
+      <button class="icon-btn" id="closeHelp" type="button">SULJE</button>
+    </div>
+  </dialog>
 
+  <script>
+    const GAMES = [
+      { slug: 'matopeli',       name: 'Häntärotta', icon: '🐍', desc: 'Syö, kasva, älä pure itseäsi.' },
+      { slug: 'juustokiire',    name: 'Juustokiire', icon: '🧀', desc: 'Kerää juusto ennen kuin aika loppuu.' },
+      { slug: 'juustonvartija', name: 'Vartija', icon: '🛡️', desc: 'Suojaa juustoa tunkeilijoilta.' },
+      { slug: 'rotankymmenen',  name: 'Kymppi', icon: '🎯', desc: 'Tähtää kymppiin.' },
+      { slug: 'rotanloikka',    name: 'Loikka', icon: '🦅', desc: 'Hyppää esteiden yli.' },
+      { slug: 'varastorotta',   name: 'Varastorotta', icon: '🏠', desc: 'Pysy poissa valokeilasta.' },
+      { slug: 'yorotta',        name: 'Yörotta', icon: '🌙', desc: 'Rauhallinen mietiskelypeli.' }
+    ];
+
+    const KEY = slug => slug === 'yorotta' ? 'yorotta-best' : 'rottarodeo_highscore_' + slug;
+
+    const frame = document.getElementById('gameFrame');
+    const loader = document.getElementById('loader');
+    const loaderText = document.getElementById('loaderText');
+    const titleEl = document.getElementById('game-title');
+    const menuEl = document.getElementById('menu');
+    const helpDialog = document.getElementById('helpDialog');
+    let current = null;
+
+    function bestOf(slug) {
+      try { return parseInt(localStorage.getItem(KEY(slug)), 10) || 0; }
+      catch (e) { return 0; }
     }
-    
-    function randomGame() {
-      const game = games[Math.floor(Math.random() * games.length)];
-      loadGame(game);
-    }
-    
-    buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        loadGame('games/' + btn.dataset.game + '/index.html');
+
+    function buildMenu() {
+      menuEl.innerHTML = '';
+      GAMES.forEach((g, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'menu-btn';
+        b.dataset.slug = g.slug;
+        b.setAttribute('aria-pressed', 'false');
+        b.title = g.name + ' (' + (i + 1) + ') — ' + g.desc;
+        b.innerHTML =
+          '<span class="menu-icon" aria-hidden="true">' + g.icon + '</span>' +
+          '<span class="menu-label">' + g.name + '</span>' +
+          '<span class="menu-best" data-best></span>';
+        b.addEventListener('click', () => loadGame(g.slug));
+        menuEl.appendChild(b);
       });
+      refreshScores();
+    }
+
+    function refreshScores() {
+      menuEl.querySelectorAll('.menu-btn').forEach(btn => {
+        const best = bestOf(btn.dataset.slug);
+        btn.querySelector('[data-best]').textContent = best > 0 ? '★ ' + best : '';
+      });
+    }
+
+    function loadGame(slug, push) {
+      const game = GAMES.find(g => g.slug === slug) || GAMES[0];
+      current = game.slug;
+      loaderText.textContent = game.name.toUpperCase() + ' LADATAAN…';
+      loader.hidden = false;
+      frame.src = 'games/' + game.slug + '/index.html';
+      frame.title = game.name;
+      titleEl.textContent = game.name.toUpperCase();
+      menuEl.querySelectorAll('.menu-btn').forEach(b => {
+        const on = b.dataset.slug === game.slug;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on && b.scrollIntoViewIfNeeded) b.scrollIntoViewIfNeeded({ block: 'nearest', inline: 'center' });
+      });
+      if (push !== false) history.replaceState(null, '', '?peli=' + game.slug);
+      document.title = game.name + ' — ROTTA.RODEO';
+    }
+
+    function randomGame() {
+      const pool = GAMES.filter(g => g.slug !== current);
+      loadGame(pool[Math.floor(Math.random() * pool.length)].slug);
+    }
+
+    frame.addEventListener('load', () => {
+      loader.hidden = true;
+      refreshScores();
     });
-    
-    // Random game on every load
-    randomGame();
+
+    document.getElementById('randomBtn').addEventListener('click', randomGame);
+    document.getElementById('fullBtn').addEventListener('click', toggleFullscreen);
+    document.getElementById('helpBtn').addEventListener('click', () => {
+      helpDialog.showModal();
+      document.getElementById('closeHelp').focus();
+    });
+    document.getElementById('closeHelp').addEventListener('click', () => helpDialog.close());
+
+    window.addEventListener('focus', refreshScores);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshScores(); });
+
+    function toggleFullscreen() {
+      const el = document.documentElement;
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      const k = e.key.toLowerCase();
+      if (/^[1-9]$/.test(k)) {
+        const g = GAMES[parseInt(k, 10) - 1];
+        if (g) { e.preventDefault(); loadGame(g.slug); }
+      } else if (k === 'r') { e.preventDefault(); randomGame(); }
+      else if (k === 'f') { e.preventDefault(); toggleFullscreen(); }
+      else if (k === '?') { e.preventDefault(); helpDialog.showModal(); }
+      else if (k === 'escape') { if (helpDialog.open) helpDialog.close(); }
+    });
+
+    document.getElementById('helpGames').innerHTML = GAMES.map((g, i) =>
+      '<li><span>' + (i + 1) + '. ' + g.icon + ' ' + g.name + '</span><span>' + g.desc + '</span></li>'
+    ).join('');
+
+    buildMenu();
+    const wanted = new URLSearchParams(location.search).get('peli');
+    if (wanted && GAMES.some(g => g.slug === wanted)) loadGame(wanted, false);
+    else randomGame();
   </script>
 </body>
 </html>
